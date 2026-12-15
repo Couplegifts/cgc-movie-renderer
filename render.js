@@ -83,10 +83,12 @@ async function renderOne(page, orderId, state) {
       const url = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b.slice(i, i + (4 << 20))); });
       await window.__chunk(url.slice(url.indexOf(',') + 1));
     }
-    return { size: b.size, ext: window.__out.ext, version: mv.version || 0 };
+    let diag = {}; try { diag = { end: +(window.RENDER_EXPECT || 0).toFixed(2), period: S.beats ? +S.beats.period.toFixed(4) : null, sr: S.song && S.song.sampleRate, start: document.getElementById('songStart').value, shots: (S.media || []).length }; } catch (e) {}
+    return { size: b.size, ext: window.__out.ext, version: mv.version || 0, diag };
   }, { id: orderId });
   if (res.error) throw new Error('render failed: ' + String(res.error).slice(0, 160));
   const made = Date.now();
+  log(`${label}: plan ${JSON.stringify(res.diag)}`);
 
   const out = path.join(dir, 'made.' + res.ext), fin = path.join(dir, 'final.mp4');
   fs.writeFileSync(out, Buffer.concat(state.chunks)); state.chunks = [];
@@ -96,7 +98,8 @@ async function renderOne(page, orderId, state) {
   log(`${label}: made in ${mins(made - t0)} – ${dur.toFixed(1)}s, ${v.codec_name} ${v.width}x${v.height}, ${fps.toFixed(2)} fps, sound ${a ? a.codec_name : 'none'}, ${(fs.statSync(fin).size / 1048576).toFixed(1)} MB`);
   if (res.ext !== 'mp4' || !a || v.codec_name !== 'h264' || Math.abs(fps - 30) > 0.5) throw new Error('the file did not pass the checks – not saved');
 
-  const name = MODE === 'test' ? 'runner-test.mp4' : `movie-v${res.version + 1}.mp4`;
+  if (MODE === 'test') { log(`${label}: test run – checks passed, nothing saved to the order`); fs.rmSync(dir, { recursive: true, force: true }); return; }
+  const name = `movie-v${res.version + 1}.mp4`;
   state.final = fin;
   await page.evaluate(async ({ id, name }) => {
     const b = await (await fetch('/__runner/final')).blob();
