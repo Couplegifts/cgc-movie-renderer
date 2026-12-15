@@ -83,7 +83,7 @@ async function renderOne(page, orderId, state) {
       const url = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b.slice(i, i + (4 << 20))); });
       await window.__chunk(url.slice(url.indexOf(',') + 1));
     }
-    let diag = {}; try { diag = { end: +(window.RENDER_EXPECT || 0).toFixed(2), period: S.beats ? +S.beats.period.toFixed(4) : null, sr: S.song && S.song.sampleRate, start: document.getElementById('songStart').value, shots: (S.media || []).length }; } catch (e) {}
+    let diag = {}; try { diag = { end: +(window.RENDER_EXPECT || 0).toFixed(2), period: S.beats ? +S.beats.period.toFixed(4) : null, sr: S.song && S.song.sampleRate, start: document.getElementById('songStart').value, shots: (S.media || []).length, cuts: (() => { const P = plan(); return P.cuts.map((c, i) => i ? +(c - P.cuts[i - 1]).toFixed(2) : +c.toFixed(2)).join(' '); })(), vids: (S.media || []).map(x => x.kind === 'video' ? (x.len || '') + '/' + (x.from == null ? '' : x.from) : 'i').join(',') }; } catch (e) {}
     return { size: b.size, ext: window.__out.ext, version: mv.version || 0, diag };
   }, { id: orderId });
   if (res.error) throw new Error('render failed: ' + String(res.error).slice(0, 160));
