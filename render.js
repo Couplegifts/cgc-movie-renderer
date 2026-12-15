@@ -129,6 +129,10 @@ async function renderOne(page, orderId, state) {
   await ctx.addInitScript(({ pass }) => {
     try { localStorage.setItem('cgcStudio', JSON.stringify({ pass })); localStorage.setItem('cgcAutoRender', 'off'); localStorage.setItem('cgcConc', '1'); } catch (e) {}
     window.RENDER_FAST = true; window.RENDER_AUDIO_CODEC = 'opus';
+    // the song is analysed at the sound card's rate; studio computers run at 48 kHz, a server at 44.1 kHz,
+    // which moves the beat-matched cuts – so decode at 48 kHz here too, to get the same movie as the studio
+    const AC = window.AudioContext;
+    if (AC) { window.AudioContext = window.webkitAudioContext = class extends AC { constructor(o) { super(Object.assign({ sampleRate: 48000 }, o || {})); } }; }
   }, { pass: PASS });
   await ctx.exposeFunction('__chunk', b64 => { state.chunks.push(Buffer.from(b64, 'base64')); });
   await ctx.route(BASE + '/__runner/**', async route => {
