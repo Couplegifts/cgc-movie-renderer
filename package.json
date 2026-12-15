@@ -1,0 +1,6 @@
+{
+  "name": "cgc-movie-renderer",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": { "playwright": "1.49.1" }
+}

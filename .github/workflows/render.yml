@@ -1,0 +1,38 @@
+name: render movies
+on:
+  # automatic runs are turned on only after the test movies are approved:
+  # schedule:
+  #   - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      order:
+        description: "Order id to render (empty = every order waiting for its first movie)"
+        required: false
+      mode:
+        description: "test = render and check only, save as a test file; real = save as the order's movie"
+        required: false
+        default: "test"
+concurrency:
+  group: render
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-color-emoji fonts-culmus > /dev/null
+          npm install --silent --no-audit --no-fund
+          npx playwright install --with-deps chromium > /dev/null
+      - name: render
+        env:
+          STUDIO_URL: https://cgc-shirts.gifts-for-couple-collection.workers.dev
+          STUDIO_PASS: ${{ secrets.STUDIO_PASS }}
+          ORDER: ${{ github.event.inputs.order }}
+          MODE: ${{ github.event.inputs.mode || 'test' }}
+        run: node render.js

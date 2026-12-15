@@ -1,0 +1,150 @@
+// Makes the video-album movies on a server instead of in the studio tab.
+// It opens the real studio page in a headless browser and uses the studio's own frame-by-frame renderer,
+// so the movie looks exactly like one made in the studio. Two things a Linux server can't do in the
+// browser are done with ffmpeg around it: iPhone HEVC clips are turned into H.264 first, and the sound
+// (made as Opus) is turned into AAC at the end, which the album player needs.
+// Nothing about customers is written to the log: no names, titles or file names – only order numbers.
+const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path'), os = require('os');
+
+const BASE = (process.env.STUDIO_URL || '').replace(/\/+$/, '');
+const PASS = process.env.STUDIO_PASS || '';
+const ONLY = (process.env.ORDER || '').trim().replace(/^#/, '');
+const MODE = (process.env.MODE || 'test').trim() === 'test' ? 'test' : 'real';
+const MAX_MINUTES = 150, START = Date.now();
+if (!BASE || !PASS) { console.log('Missing STUDIO_URL or the STUDIO_PASS secret.'); process.exit(1); }
+const AUTH = 'Basic ' + Buffer.from('cgc:' + PASS, 'utf8').toString('base64');
+const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'cgc-'));
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+const mins = ms => (ms / 60000).toFixed(1) + ' min';
+
+async function api(p, opt = {}) {
+  const r = await fetch(`${BASE}/api/movies${p}`, { ...opt, headers: { Authorization: AUTH, ...(opt.headers || {}) } });
+  if (r.status === 401) throw new Error('wrong studio password (STUDIO_PASS)');
+  if (!r.ok) throw new Error('studio answered ' + r.status);
+  return r.json();
+}
+function run(cmd, args) { return execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 }).toString(); }
+function probe(file) {
+  try { return JSON.parse(run('ffprobe', ['-v', 'error', '-print_format', 'json', '-show_streams', '-show_format', file])); } catch (e) { return null; }
+}
+
+/* customer files: downloaded once per order; videos the browser can't play here are made into H.264 */
+async function getFile(orderId, name, kind, dir) {
+  const raw = path.join(dir, 'raw-' + name), ready = path.join(dir, 'ok-' + name.replace(/\.[^.]+$/, '') + (kind === 'video' ? '.mp4' : path.extname(name)));
+  if (fs.existsSync(ready)) return ready;
+  if (!fs.existsSync(raw)) {
+    const r = await fetch(`${BASE}/api/movies/${orderId}/f/${encodeURIComponent(name)}`, { headers: { Authorization: AUTH } });
+    if (!r.ok) throw Object.assign(new Error('file missing'), { status: r.status });
+    fs.writeFileSync(raw, Buffer.from(await r.arrayBuffer()));
+  }
+  if (kind !== 'video') { fs.renameSync(raw, ready); return ready; }
+  const info = probe(raw), v = info && info.streams.find(s => s.codec_type === 'video');
+  const ok = v && v.codec_name === 'h264' && (v.pix_fmt === 'yuv420p' || v.pix_fmt === 'yuvj420p');
+  if (ok) { fs.renameSync(raw, ready); return ready; }
+  const hdr = v && /arib-std-b67|smpte2084/.test(v.color_transfer || '');
+  const base = ['-y', '-v', 'error', '-i', raw, '-map', '0:v:0', '-map', '0:a:0?', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart'];
+  const tone = 'zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p';
+  try { run('ffmpeg', hdr ? [...base.slice(0, 5), '-vf', tone, ...base.slice(5), ready] : [...base, ready]); }
+  catch (e) { run('ffmpeg', [...base, ready]); }          // no tone-mapping filter on this machine: plain conversion
+  fs.unlinkSync(raw);
+  return ready;
+}
+
+/* one order: the studio page makes the movie, ffmpeg fixes the sound, the page saves it to the order */
+async function renderOne(page, orderId, state) {
+  const { movie: m } = await api('/' + orderId);
+  const label = m.orderName || ('order ' + String(orderId).slice(-4));
+  const dir = path.join(WORK, String(orderId)); fs.mkdirSync(dir, { recursive: true });
+  const kinds = {}; (m.media || []).forEach(x => { kinds[x.key] = x.kind; });
+  state.order = orderId; state.dir = dir; state.kinds = kinds; state.chunks = [];
+  const t0 = Date.now();
+  log(`${label}: starting (${(m.media || []).length} photos/videos, ${(m.media || []).filter(x => x.kind === 'video').length} videos)`);
+
+  const res = await page.evaluate(async ({ id }) => {
+    window.__err = null; window.__out = null;
+    let done; const finished = new Promise(r => { done = r; });
+    window.onJobDone = (ok, info) => { if (!ok) { window.__err = (info && info.error) || 'failed'; done(); } };
+    // files come from the runner (already converted where needed), and the finished movie goes back to it
+    fileBlob = async (oid, name) => { const r = await fetch('/__runner/f/' + encodeURIComponent(name)); if (!r.ok) throw new Error('missing file'); return r.blob(); };
+    uploadRender = async (mv, blob, ext) => { window.__out = { blob, ext }; done(); };
+    const mv = (await A('/' + id)).movie;
+    startRenderFor(mv);
+    await finished;
+    if (window.__err || !window.__out) return { error: window.__err || 'no movie' };
+    const b = window.__out.blob;
+    for (let i = 0; i < b.size; i += 4 << 20) {             // hand the file to the runner in 4 MB pieces
+      const url = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b.slice(i, i + (4 << 20))); });
+      await window.__chunk(url.slice(url.indexOf(',') + 1));
+    }
+    return { size: b.size, ext: window.__out.ext, version: mv.version || 0 };
+  }, { id: orderId });
+  if (res.error) throw new Error('render failed: ' + String(res.error).slice(0, 160));
+  const made = Date.now();
+
+  const out = path.join(dir, 'made.' + res.ext), fin = path.join(dir, 'final.mp4');
+  fs.writeFileSync(out, Buffer.concat(state.chunks)); state.chunks = [];
+  run('ffmpeg', ['-y', '-v', 'error', '-i', out, '-map', '0:v:0', '-map', '0:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', fin]);
+  const p = probe(fin), v = p.streams.find(s => s.codec_type === 'video'), a = p.streams.find(s => s.codec_type === 'audio');
+  const dur = +p.format.duration, fps = v.nb_frames ? (+v.nb_frames / +v.duration) : 0;
+  log(`${label}: made in ${mins(made - t0)} – ${dur.toFixed(1)}s, ${v.codec_name} ${v.width}x${v.height}, ${fps.toFixed(2)} fps, sound ${a ? a.codec_name : 'none'}, ${(fs.statSync(fin).size / 1048576).toFixed(1)} MB`);
+  if (!a || v.codec_name !== 'h264' || Math.abs(fps - 30) > 0.5) throw new Error('the file did not pass the checks – not saved');
+
+  const name = MODE === 'test' ? 'runner-test.mp4' : `movie-v${res.version + 1}.mp4`;
+  state.final = fin;
+  await page.evaluate(async ({ id, name }) => {
+    const b = await (await fetch('/__runner/final')).blob();
+    await putBigFile(id, name, new File([b], name, { type: 'video/mp4' }), null);
+  }, { id: orderId, name });
+  log(`${label}: saved as ${name} (${MODE === 'test' ? 'test – the order itself is unchanged' : 'the order\'s new movie'}) – total ${mins(Date.now() - t0)}`);
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
+(async () => {
+  let list;
+  if (ONLY) {
+    const all = (await api('')).movies;
+    const m = all.find(x => String(x.orderId) === ONLY || String(x.orderName || '').replace(/^#/, '') === ONLY);
+    if (!m) { log('order not found: ' + ONLY); process.exit(1); }
+    list = [m.orderId];
+  } else {
+    // the same rule the studio uses: submitted by the customer, no movie yet, everything needed is there
+    list = (await api('')).movies.filter(m => m.status === 'submitted' && !m.video && m.style !== 'own' && m.main && m.song && (m.media || []).length).map(m => m.orderId);
+  }
+  if (!list.length) { log('nothing to make'); return; }
+  log(`${list.length} movie(s) to make, mode: ${MODE}`);
+
+  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const state = { order: null, dir: null, kinds: {}, chunks: [], final: null };
+  await ctx.addInitScript(({ pass }) => {
+    try { localStorage.setItem('cgcStudio', JSON.stringify({ pass })); localStorage.setItem('cgcAutoRender', 'off'); localStorage.setItem('cgcConc', '1'); } catch (e) {}
+    window.RENDER_FAST = true; window.RENDER_AUDIO_CODEC = 'opus';
+  }, { pass: PASS });
+  await ctx.exposeFunction('__chunk', b64 => { state.chunks.push(Buffer.from(b64, 'base64')); });
+  await ctx.route(BASE + '/__runner/**', async route => {
+    const u = new URL(route.request().url());
+    try {
+      if (u.pathname === '/__runner/final') return route.fulfill({ path: state.final, contentType: 'video/mp4' });
+      const name = decodeURIComponent(u.pathname.slice('/__runner/f/'.length));
+      const file = await getFile(state.order, name, state.kinds[name], state.dir);
+      const ext = path.extname(file).toLowerCase();
+      route.fulfill({ path: file, contentType: ext === '.mp4' || ext === '.mov' ? 'video/mp4' : ext === '.png' ? 'image/png' : ext === '.mp3' ? 'audio/mpeg' : ext === '.m4a' ? 'audio/mp4' : ext === '.wav' ? 'audio/wav' : 'image/jpeg' });
+    } catch (e) { route.fulfill({ status: e.status || 500, body: 'missing' }); }
+  });
+  const page = await ctx.newPage();
+  page.on('pageerror', e => log('page error: ' + String(e.message).slice(0, 120)));
+  await page.goto(BASE + '/studio', { waitUntil: 'load' });
+  await page.waitForFunction(() => typeof startRenderFor === 'function' && typeof putBigFile === 'function', null, { timeout: 60000 });
+
+  let ok = 0, bad = 0;
+  for (const id of list) {
+    if ((Date.now() - START) / 60000 > MAX_MINUTES) { log('time is up for this run – the rest wait for the next one'); break; }
+    try { await renderOne(page, id, state); ok++; }
+    catch (e) { bad++; log(`order ${String(id).slice(-4)}: ${String(e.message).slice(0, 200)}`); await page.reload({ waitUntil: 'load' }).catch(() => {}); await page.waitForFunction(() => typeof startRenderFor === 'function', null, { timeout: 60000 }).catch(() => {}); }
+  }
+  await browser.close();
+  log(`done: ${ok} made, ${bad} failed`);
+  if (bad && !ok) process.exit(1);
+})().catch(e => { log('stopped: ' + String(e.message).slice(0, 200)); process.exit(1); });
