@@ -70,6 +70,7 @@ async function renderOne(page, orderId, state) {
     fileBlob = async (oid, name) => { const r = await fetch('/__runner/f/' + encodeURIComponent(name)); if (!r.ok) throw new Error('missing file'); return r.blob(); };
     uploadRender = async (mv, blob, ext) => { window.__out = { blob, ext }; done(); };
     const mv = (await A('/' + id)).movie;
+    window.__fast = await fastSupport(); if (!window.__fast) return { error: 'fast render not available here' };
     startRenderFor(mv);
     await finished;
     if (window.__err || !window.__out) return { error: window.__err || 'no movie' };
@@ -89,7 +90,7 @@ async function renderOne(page, orderId, state) {
   const p = probe(fin), v = p.streams.find(s => s.codec_type === 'video'), a = p.streams.find(s => s.codec_type === 'audio');
   const dur = +p.format.duration, fps = v.nb_frames ? (+v.nb_frames / +v.duration) : 0;
   log(`${label}: made in ${mins(made - t0)} – ${dur.toFixed(1)}s, ${v.codec_name} ${v.width}x${v.height}, ${fps.toFixed(2)} fps, sound ${a ? a.codec_name : 'none'}, ${(fs.statSync(fin).size / 1048576).toFixed(1)} MB`);
-  if (!a || v.codec_name !== 'h264' || Math.abs(fps - 30) > 0.5) throw new Error('the file did not pass the checks – not saved');
+  if (res.ext !== 'mp4' || !a || v.codec_name !== 'h264' || Math.abs(fps - 30) > 0.5) throw new Error('the file did not pass the checks – not saved');
 
   const name = MODE === 'test' ? 'runner-test.mp4' : `movie-v${res.version + 1}.mp4`;
   state.final = fin;
@@ -134,7 +135,8 @@ async function renderOne(page, orderId, state) {
     } catch (e) { route.fulfill({ status: e.status || 500, body: 'missing' }); }
   });
   const page = await ctx.newPage();
-  page.on('pageerror', e => log('page error: ' + String(e.message).slice(0, 120)));
+  page.on('pageerror', e => log('page error: ' + String(e.message).slice(0, 160)));
+  page.on('console', m => { if (m.type() === 'warning' || m.type() === 'error') log('page ' + m.type() + ': ' + m.text().replace(/[\u0590-\u05ff]+/g, '…').slice(0, 220)); });
   await page.goto(BASE + '/studio', { waitUntil: 'load' });
   await page.waitForFunction(() => typeof startRenderFor === 'function' && typeof putBigFile === 'function', null, { timeout: 60000 });
 
