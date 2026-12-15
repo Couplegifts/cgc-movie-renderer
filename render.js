@@ -70,7 +70,11 @@ async function renderOne(page, orderId, state) {
     fileBlob = async (oid, name) => { const r = await fetch('/__runner/f/' + encodeURIComponent(name)); if (!r.ok) throw new Error('missing file'); return r.blob(); };
     uploadRender = async (mv, blob, ext) => { window.__out = { blob, ext }; done(); };
     const mv = (await A('/' + id)).movie;
-    window.__fast = await fastSupport(); if (!window.__fast) return { error: 'fast render not available here' };
+    window.__fast = await fastSupport();
+    if (!window.__fast) { const has = ['VideoEncoder', 'AudioEncoder', 'VideoFrame', 'Mp4Muxer', 'OfflineAudioContext'].filter(k => !window[k]);
+      let avc = false, op = false; try { avc = (await VideoEncoder.isConfigSupported({ codec: 'avc1.4d0028', width: 1920, height: 1080, bitrate: 1e7, framerate: 30, avc: { format: 'avc' } })).supported; } catch (e) {}
+      try { op = (await AudioEncoder.isConfigSupported({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 })).supported; } catch (e) {}
+      return { error: `fast render not available here (missing: ${has.join(',') || 'none'}, h264 ${avc}, opus ${op}, flag ${window.RENDER_FAST})` }; }
     startRenderFor(mv);
     await finished;
     if (window.__err || !window.__out) return { error: window.__err || 'no movie' };
@@ -116,7 +120,7 @@ async function renderOne(page, orderId, state) {
   if (!list.length) { log('nothing to make'); return; }
   log(`${list.length} movie(s) to make, mode: ${MODE}`);
 
-  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const state = { order: null, dir: null, kinds: {}, chunks: [], final: null };
   await ctx.addInitScript(({ pass }) => {
