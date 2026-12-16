@@ -394,7 +394,7 @@ function problem() {
   if (step === 0) { if (!$('#fTitle').value.trim()) return 'חסר שם לסרט'; if (!ST.main) return 'בחרו תמונה ראשית'; }
   if (step === 1 && $('#fSyn').value.trim().length < 10) return 'כתבו תקציר קצר או בחרו אחד מוכן';
   if (step === 5) { if (ownBusy) return 'רגע, הסרטון עוד עולה…'; if (!ST.own) return 'בחרו את הסרטון'; }
-  if (step === 2) { const n = ST.media.length; if (n < minMedia()) return `צריך לפחות ${minMedia()} תמונות וסרטונים`; if (n > MAX) return `אפשר עד ${MAX}`; if ([...uploading.values()].some(u => !u.fail)) return 'רגע, עוד מעלים קבצים…'; if ([...uploading.values()].some(u => u.fail)) return 'יש קבצים שלא עלו (מסומנים באדום) – הסירו אותם ב־× והוסיפו אותם שוב'; }
+  if (step === 2) { const n = ST.media.length; if (n < minMedia()) return `צריך לפחות ${minMedia()} תמונות וסרטונים`; if (n > MAX) return `אפשר עד ${MAX}`; if ([...uploading.values()].some(u => u.fail)) return 'יש קבצים שלא עלו (מסומנים באדום) – הסירו אותם ב־× והוסיפו אותם שוב'; }
   if (step === 3 && !ST.song && !(ST.songReq && ST.songReq.title)) return songMode === 'file' ? 'בחרו קובץ שיר – או כתבו לנו את שם השיר' : 'הדביקו קישור ליוטיוב או כתבו את שם השיר';
   return '';
 }
@@ -402,7 +402,11 @@ $('#next').onclick = async () => {
   const p = problem(); if (p) { $('#err').textContent = p; return; }
   const pos = FLOW.indexOf(step);
   if (pos < FLOW.length - 1) { step = FLOW[pos + 1]; drawSteps(); return; }
-  $('#next').disabled = true; $('#err').textContent = 'שולחים…';
+  $('#next').disabled = true;
+  // files may still be going up in the background: wait here (with a count) instead of stopping the customer earlier
+  for (;;) { const busy = [...uploading.values()].filter(u => !u.fail).length; if (!busy) break;
+    $('#err').textContent = `מסיימים להעלות את הסרטונים… נשארו ${busy} – אפשר להשאיר את הדף פתוח`; await new Promise(r => setTimeout(r, 1000)); }
+  $('#err').textContent = 'שולחים…';
   try { clearTimeout(saveT); await flush(); await saveP; await api('submit', { method: 'POST' }); showDone(); }
   catch (e) {
     if (e.code === 'missing_files') {             // some files never arrived: back to where they can be added again
@@ -609,9 +613,9 @@ async function fastCut(f, m) {
   if (f.size < 12e6 && d <= KEEP + 1) return null;                       // already small – send as is
   const len = m.len || 4, pick = m.pick != null ? m.pick : Math.max(0, d * 0.35 - 1.5);
   const sink = new M.EncodedPacketSink(vt);
-  const k = (await sink.getKeyPacket(Math.max(0, pick - 1))) || (await sink.getFirstPacket()); if (!k) return null;
-  const end = Math.min(d, pick + len + 2), list = [];
-  for await (const p of sink.packets(k)) { if (p.timestamp > end && p.type === 'key') break; if (p.timestamp > end + 3) break; list.push(p); }
+  const k = (await sink.getKeyPacket(Math.max(0, pick - 0.5))) || (await sink.getFirstPacket()); if (!k) return null;
+  const end = Math.min(d, pick + len + 0.5), list = [];
+  for await (const p of sink.packets(k)) { if (p.timestamp > end && p.type === 'key') break; if (p.timestamp > end + 1.5) break; list.push(p); }
   if (list.length < 10) return null;
   const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
   const src = new M.EncodedVideoPacketSource(vt.codec); output.addVideoTrack(src, { rotation: vt.rotation });
@@ -689,7 +693,7 @@ function counts() {
   const n = ST.media.length;
   $('#mCount').textContent = `${n} מתוך ${MAX}`;
   const busy = [...uploading.values()].filter(u => !u.fail).length;
-  $('#mState').textContent = busy ? `מעלים… נשארו ${busy}` : n >= minMedia() ? 'מספיק כדי להמשיך ✓' : `צריך לפחות ${minMedia()}`;
+  $('#mState').textContent = busy ? `מעלים ברקע… נשארו ${busy} – אפשר להמשיך` : n >= minMedia() ? 'מספיק כדי להמשיך ✓' : `צריך לפחות ${minMedia()}`;
   $('#mState').className = !busy && n >= minMedia() ? 'ok' : 'no';
   $('#mBar').style.width = Math.min(100, n / MAX * 100) + '%';
 }
