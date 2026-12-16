@@ -551,7 +551,8 @@ async function sendMedia(m, f) {
     else { orig[m.key] = f; const p = await posterOf(m, f); if (p) poster[m.key] = p; local[m.key] = URL.createObjectURL(f); refreshThumb(m, true); }
     if (m.kind === 'video') {                      // phone videos are huge: keep only the chosen part (+ a little margin), at Full HD
       orig[m.key] = f;
-      const s = await Promise.race([shrinkVideo(f, m, p => { uploading.get(m.key).pct = p * 0.5; refreshThumb(m); }).catch(e => (console.warn('shrink', e), null)), new Promise(r => setTimeout(() => r(null), 120000))]);
+      let s = await fastCut(f, m).catch(e => (console.warn('cut', e), null));
+      if (!s) s = await Promise.race([shrinkVideo(f, m, p => { uploading.get(m.key).pct = p * 0.5; refreshThumb(m); }).catch(e => (console.warn('shrink', e), null)), new Promise(r => setTimeout(() => r(null), 120000))]);
       if (s) { blob = s.blob; m.dur = s.dur; w0 = 0.5; }
       if (s) m.from = s.from; else if (m.pick != null) m.from = m.pick; else delete m.from;      // where the chosen part starts in the uploaded file
     }
@@ -588,6 +589,30 @@ async function shrinkOne(f, m, onp) {
   await conv.execute();
   const blob = new Blob([output.target.buffer], { type: 'video/mp4' });
   return blob.size > 1000 && blob.size < f.size ? { blob, dur: end - start, from: pick - start } : null;
+}
+/* fast cut: copy just the needed seconds of the clip as they are – no re-encoding, so it takes a moment even on an old
+   phone and works for iPhone (HEVC) clips too. The full re-encode above is only a fallback. */
+async function fastCut(f, m) {
+  const M = await mbx(), KEEP = 8;
+  const input = new M.Input({ source: new M.BlobSource(f), formats: M.ALL_FORMATS });
+  const vt = await input.getPrimaryVideoTrack(); if (!vt || !vt.codec) return null;
+  const d = await input.computeDuration(); if (!d) return null;
+  if (f.size < 12e6 && d <= KEEP + 1) return null;                       // already small – send as is
+  const len = m.len || 4, pick = m.pick != null ? m.pick : Math.max(0, d * 0.35 - 1.5);
+  const sink = new M.EncodedPacketSink(vt);
+  const k = (await sink.getKeyPacket(Math.max(0, pick - 1))) || (await sink.getFirstPacket()); if (!k) return null;
+  const end = Math.min(d, pick + len + 2), list = [];
+  for await (const p of sink.packets(k)) { if (p.timestamp > end && p.type === 'key') break; if (p.timestamp > end + 3) break; list.push(p); }
+  if (list.length < 10) return null;
+  const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+  const src = new M.EncodedVideoPacketSource(vt.codec); output.addVideoTrack(src, { rotation: vt.rotation });
+  await output.start();
+  const conf = await vt.getDecoderConfig(), base = Math.min(...list.map(p => p.timestamp)); let n = 0;
+  for (const p of list) { await src.add(p.clone({ timestamp: p.timestamp - base }), n ? undefined : { decoderConfig: conf }); n++; }
+  await output.finalize();
+  const blob = new Blob([output.target.buffer], { type: 'video/mp4' });
+  const last = Math.max(...list.map(p => p.timestamp + (p.duration || 0)));
+  return blob.size > 1000 && blob.size < f.size ? { blob, dur: last - base, from: Math.max(0, pick - base) } : null;
 }
 /* ---------- pick the part of a video ---------- */
 const orig = {};
