@@ -202,7 +202,9 @@ input[type=range]{width:100%;accent-color:var(--tx)}
 .trim{position:fixed;inset:0;background:#fff;overflow:auto;z-index:30;display:flex;align-items:flex-start;justify-content:center;padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(18px + env(safe-area-inset-bottom,0px));animation:pnIn .35s cubic-bezier(.2,.8,.2,1)}
 .trim>div{width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px}
 .trim h3{margin:8px 0 0;font-size:24px;font-weight:700;line-height:1.2}.trim p{margin:0;font-size:14px;color:var(--mut);line-height:1.55}
-.trim video{width:100%;max-height:46vh;border-radius:16px;background:#000;display:block}
+.tcv{position:relative}.tcv canvas{width:100%;aspect-ratio:16/9;border-radius:16px;background:#000;display:block;touch-action:none;cursor:grab}
+.tcv video{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+.tzoom{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mut)}.tzoom input{flex:1;min-width:0}.tzoom .ghost{height:36px;font-size:13px;padding:0 12px}
 .tl{position:relative;height:48px;border-radius:12px;background:var(--soft2);overflow:hidden;touch-action:none;cursor:pointer}
 .tl i{position:absolute;top:0;bottom:0;background:rgba(17,17,17,.08);border:2.5px solid var(--tx);border-radius:11px}
 .tl b{position:absolute;top:0;bottom:0;width:2px;background:var(--red)}
@@ -335,13 +337,15 @@ input[type=range]{width:100%;accent-color:var(--tx)}
   </div>
   <div class="trim" id="trim" hidden><div>
     <h3>איזה רגע מהסרטון?</h3>
-    <p id="trimName"></p>
-    <video id="trimV" playsinline muted preload="auto"></video>
+    <p>ככה הוא ייראה במסך האלבום. גררו את התמונה כדי למקם, ושנו את הגודל אם רוצים.</p>
+    <p id="trimName" style="font-size:12px;color:#9A9AA0;direction:ltr;text-align:right"></p>
+    <div class="tcv"><canvas id="trimC" width="960" height="540"></canvas><video id="trimV" playsinline muted preload="auto"></video></div>
+    <div class="tzoom"><span>גודל</span><input type="range" id="trimZoom" min="0.3" max="3" step="0.01" value="1" aria-label="גודל"><button class="ghost" id="trimFit">איפוס</button></div>
     <div class="tl" id="trimTl"><i id="trimWin"></i><b id="trimHead"></b></div>
     <div class="tm" id="trimTm"></div>
     <label>כמה שניות</label>
     <div class="lens" id="trimLens"><button data-l="2">2</button><button data-l="3" class="on">3</button><button data-l="4">4</button><button data-l="5">5</button><button data-l="6">6</button><button data-l="8">8</button><button data-l="10">10</button><button data-l="15">15</button></div>
-    <p>גררו את המסגרת לרגע שאתם אוהבים. הקטע מתנגן בלופ, בדיוק כמו שייכנס לסרט.</p>
+    <p>גררו את המסגרת בפס לרגע שאתם אוהבים. הקטע מתנגן בלופ, בדיוק כמו שייכנס לסרט.</p>
     <div class="row"><button class="btn" id="trimOk" style="flex:1">שמירה</button><button class="ghost" id="trimAuto" style="height:54px">אוטומטי</button></div>
   </div></div>
   <div class="sheet" id="sheet" hidden><div role="dialog" aria-label="אפשרויות לרגע">
@@ -349,7 +353,7 @@ input[type=range]{width:100%;accent-color:var(--tx)}
     <div class="pv"><img id="shImg" alt=""><span id="shTitle"></span></div>
     <div class="acts">
       <button data-a="frame" id="shFrame"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/></svg>התאמה למסך</button>
-      <button data-a="part" id="shPart"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 6v12M15 6v12"/></svg>בחירת קטע</button>
+      <button data-a="part" id="shPart"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 6v12M15 6v12"/></svg>קטע והתאמה</button>
       <button data-a="rot" id="shRot"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>סיבוב</button>
       <button data-a="del" class="del"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></svg>הסרה</button>
     </div>
@@ -597,7 +601,7 @@ async function posterMB(m, f) {
   let t = m.pick != null ? m.pick + 0.5 : Math.max(0.1, (d || 0) * 0.35), r = null;
   for (let k = 0; k < 3; k++) { r = await sink.getCanvas(Math.min(t, Math.max(0, d - 0.1))); if (r && !isBlack(r.canvas)) break; t += 0.7; }
   if (!r) return null; const cv = r.canvas, c = document.createElement('canvas'); c.width = 320; c.height = 180;
-  albumDraw(c, cv, null, cv.width, cv.height); return c;
+  albumDraw(c, cv, m.frame || null, cv.width, cv.height); return c;
 }
 function posterVid(m, f) {                                   // fallback: a video element on the page, played for a moment so iPhone paints a frame
   return new Promise(done => {
@@ -606,7 +610,7 @@ function posterVid(m, f) {                                   // fallback: a vide
     document.body.appendChild(v);
     const end = c => { if (ok) return; ok = true; v.pause(); v.removeAttribute('src'); v.load(); v.remove(); URL.revokeObjectURL(url); done(c); };
     const grab = () => { try { const w = v.videoWidth, hh = v.videoHeight; if (!w) return end(null);
-      const c = document.createElement('canvas'); c.width = 320; c.height = 180; albumDraw(c, v, null, w, hh); end(isBlack(c) ? null : c); } catch (e) { end(null); } };
+      const c = document.createElement('canvas'); c.width = 320; c.height = 180; albumDraw(c, v, m.frame || null, w, hh); end(isBlack(c) ? null : c); } catch (e) { end(null); } };
     v.onloadedmetadata = () => { const d = v.duration || 0; m.dur = isFinite(d) ? d : 0; v.currentTime = m.pick != null ? m.pick + 0.5 : Math.max(0.1, m.dur * 0.35); };
     v.onseeked = () => { const p = v.play(); (p && p.then ? p : Promise.resolve()).then(() => { const go = () => { v.pause(); grab(); };
       if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(go); else setTimeout(go, 120); }).catch(grab); };
@@ -741,17 +745,21 @@ async function keepAwake(on) { try { if (on && !wake && navigator.wakeLock) { wa
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && [...uploading.values()].some(u => !u.fail)) keepAwake(true); });
 /* ---------- pick the part of a video ---------- */
 const orig = {};
-function pickPart(m, f) {
+function pickPart(m, f) {                      // the part of the video + how it sits on the album screen (16:9)
   return new Promise(done => {
-    const v = $('#trimV'), url = URL.createObjectURL(f); let d = 0, from = 0, len = m.len || 3, loop = 0;
-    $('#trimName').textContent = m.name; $('#trim').hidden = false; v.src = url;
+    const v = $('#trimV'), url = URL.createObjectURL(f), cv = $('#trimC'), cx = cv.getContext('2d'), zoom = $('#trimZoom');
+    let d = 0, from = 0, len = m.len || 3, loop = 0, fr = m.frame ? Object.assign({}, m.frame) : null, touched = !!m.frame;
+    $('#trimName').textContent = m.name; $('#trim').hidden = false; v.src = url; cx.fillStyle = '#000'; cx.fillRect(0, 0, 960, 540);
     const lens = [...$('#trimLens').querySelectorAll('button')];
+    const base = () => { const w = v.videoWidth, h = v.videoHeight; return w && w / h >= 1.3 ? { s: 1, fx: 0.5, fy: 0.42 } : { s: 0, fx: 0.5, fy: 0.42 }; };
+    const cur = () => fr || (fr = base());
+    const paint = () => { if (!v.videoWidth || v.readyState < 2) return; const p = FrameKit.place(v, cur(), 960, 540); zoom.min = p.min.toFixed(3); zoom.value = Math.min(Math.max(cur().s, p.min), 3); FrameKit.draw(cx, v, cur(), 960, 540); };
     const draw = () => { if (!d) return; len = Math.min(len, Math.max(2, Math.floor(d))); from = Math.max(0, Math.min(from, d - len));
       $('#trimWin').style.left = (from / d * 100) + '%'; $('#trimWin').style.width = (len / d * 100) + '%';
       lens.forEach(b => { b.classList.toggle('on', +b.dataset.l === len); b.disabled = +b.dataset.l > d + 0.01; });
       $('#trimTm').textContent = `${fmt(from)} – ${fmt(from + len)}  /  ${fmt(d)}`; };
     const play = () => { v.currentTime = from; v.play().catch(() => {}); };
-    const tick = () => { if (d) { if (v.currentTime >= from + len || v.currentTime < from - 0.3) v.currentTime = from; $('#trimHead').style.left = (v.currentTime / d * 100) + '%'; } loop = requestAnimationFrame(tick); };
+    const tick = () => { if (d) { if (v.currentTime >= from + len || v.currentTime < from - 0.3) v.currentTime = from; $('#trimHead').style.left = (v.currentTime / d * 100) + '%'; paint(); } loop = requestAnimationFrame(tick); };
     v.onloadedmetadata = () => { d = v.duration || 0; if (!isFinite(d) || d <= 0) { finish(true); return; }
       from = m.pick != null ? m.pick : Math.max(0, d * 0.35 - len / 2); draw(); play(); loop = requestAnimationFrame(tick); };
     v.onerror = () => finish(true);
@@ -762,9 +770,18 @@ function pickPart(m, f) {
     tl.onpointermove = e => { if (!drag) return; from = drag.f0 + (e.clientX - drag.x0) / drag.w * d; draw(); v.currentTime = from; };
     tl.onpointerup = tl.onpointercancel = () => { if (drag) { drag = null; play(); } };
     lens.forEach(b => b.onclick = () => { len = +b.dataset.l; draw(); play(); });
+    let pd = null;                                                         // move the picture inside the album frame
+    cv.onpointerdown = e => { if (!v.videoWidth) return; const r = cv.getBoundingClientRect(); pd = { x: e.clientX, y: e.clientY, f: Object.assign({}, cur()), k: 960 / r.width }; cv.setPointerCapture(e.pointerId); };
+    cv.onpointermove = e => { if (!pd) return; const p = FrameKit.place(v, pd.f, 960, 540), cl = (a, lo, hi) => Math.min(Math.max(a, lo), hi);
+      fr.fx = cl(pd.f.fx - (e.clientX - pd.x) * pd.k / p.dw, 0, 1); fr.fy = cl(pd.f.fy - (e.clientY - pd.y) * pd.k / p.dh, 0, 1); touched = true; paint(); };
+    cv.onpointerup = cv.onpointercancel = () => { pd = null; };
+    zoom.oninput = () => { cur().s = +zoom.value; touched = true; paint(); };
+    $('#trimFit').onclick = () => { fr = null; touched = false; paint(); };
     function finish(auto) {
       cancelAnimationFrame(loop); v.pause(); v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); $('#trim').hidden = true;
-      if (!auto && d) { m.pick = Math.round(from * 100) / 100; m.len = len; } else { delete m.pick; delete m.len; }
+      cv.onpointerdown = cv.onpointermove = null; zoom.oninput = null;
+      if (!auto && d) { m.pick = Math.round(from * 100) / 100; m.len = len; m.frame = touched && fr ? { s: +fr.s.toFixed(3), fx: +fr.fx.toFixed(4), fy: +fr.fy.toFixed(4) } : null; }
+      else { delete m.pick; delete m.len; m.frame = null; }
       done();
     }
     $('#trimOk').onclick = () => finish(false); $('#trimAuto').onclick = () => finish(true);
@@ -773,7 +790,7 @@ function pickPart(m, f) {
 function videoDuration(url) { return new Promise(r => { const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true; v.onloadedmetadata = () => r(v.duration || 0); v.onerror = () => r(0); v.src = url; setTimeout(() => r(0), 8000); }); }
 function thumbHTML(m, i) {
   const src = local[m.key] || fileURL(m.key), u = uploading.get(m.key);
-  const media = m.kind === 'video' ? `<span class="ph">▶</span><img src="${poster[m.key] || fileURL(pkey(m.key))}" alt="" onerror="this.remove()" style="position:relative">` + `<em>▶ ${m.len ? m.len + ' שנ׳' : '3 שנ׳'}</em>`
+  const media = m.kind === 'video' ? `<span class="ph">▶</span><img src="${poster[m.key] || fileURL(pkey(m.key))}" alt="" onerror="this.remove()" style="position:relative">` + `<em>▶ ${m.len ? m.len + ' שנ׳' : '3 שנ׳'}</em>${m.frame ? '<em class="fr">מותאם</em>' : ''}`
     : (album[m.key] ? `<img src="${album[m.key]}" alt="">` : `<img src="${src}" alt="" style="transform:rotate(${m.rot || 0}deg)">`) + `${m.frame ? '<em class="fr">מותאם</em>' : ''}`;
   return `<div class="th${u && u.fail ? ' fail' : ''}" data-key="${m.key}">${media}<b>${i + 1}</b>${u && !u.fail ? `<span class="up"><i style="width:${Math.round(u.pct * 100)}%"></i></span>` : ''}</div>`;
 }
