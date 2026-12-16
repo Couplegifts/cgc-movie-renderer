@@ -563,7 +563,7 @@ async function sendMedia(m, f) {
     if (m.kind === 'video') {                      // phone videos are huge: keep only the chosen part (+ a little margin), at Full HD
       orig[m.key] = f;
       dbg(m, 'cutting…'); let s = await fastCut(f, m).catch(e => (dbg(m, 'cut error ' + String(e.message || e).slice(0, 60)), null)); dbg(m, s ? `cut ok ${(s.blob.size / 1e6).toFixed(1)}MB` : 'cut skipped');
-      if (s) { const t1 = performance.now(), s2 = await (shrinkQ = shrinkQ.catch(() => {}).then(() => shrinkCut(s, p => { uploading.get(m.key).pct = p * 0.3; refreshThumb(m); }))).catch(e => (dbg(m, 'shrink error ' + String(e.message || e).slice(0, 50)), null));
+      if (s && SHRINK_CUTS) { const t1 = performance.now(), s2 = await (shrinkQ = shrinkQ.catch(() => {}).then(() => shrinkCut(s, p => { uploading.get(m.key).pct = p * 0.3; refreshThumb(m); }))).catch(e => (dbg(m, 'shrink error ' + String(e.message || e).slice(0, 50)), null));
         dbg(m, s2 ? `made 1080p ${(s2.blob.size / 1e6).toFixed(1)}MB in ${((performance.now() - t1) / 1000).toFixed(1)}s` : 'kept as is'); if (s2) { s = s2; w0 = 0.3; } }
       if (!s) s = await Promise.race([shrinkVideo(f, m, p => { uploading.get(m.key).pct = p * 0.5; refreshThumb(m); }).catch(e => (console.warn('shrink', e), null)), new Promise(r => setTimeout(() => r(null), 120000))]);
       if (s) { blob = s.blob; m.dur = s.dur; w0 = 0.5; }
@@ -629,6 +629,7 @@ async function fastCut(f, m) {
   const last = Math.max(...list.map(p => p.timestamp + (p.duration || 0)));
   return blob.size > 1000 && blob.size < f.size ? { blob, dur: last - base, from: Math.max(0, pick - base) } : null;
 }
+const SHRINK_CUTS = new URLSearchParams(location.search).has('hd1080');   // off: on a real phone it was slower than sending the part
 async function shrinkCut(s, onp) {
   if (!CAN_SHRINK) return null;
   const M = await mbx(), input = new M.Input({ source: new M.BlobSource(s.blob), formats: M.ALL_FORMATS });
