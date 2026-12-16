@@ -154,9 +154,9 @@ canvas.prev{width:100%;aspect-ratio:16/9;background:#000;display:block}
 .th:active{transform:scale(.97)}
 .th .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:18px}
 .th img,.th video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.th b{display:none}
+.th b{position:absolute;top:7px;right:8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:rgba(255,255,255,.92);color:#111;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.18);z-index:1;font-variant-numeric:tabular-nums}
 .th em{position:absolute;bottom:7px;left:8px;font-style:normal;font-size:11.5px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.55);direction:rtl}
-.th em.fr{left:auto;right:8px;bottom:auto;top:7px;width:18px;height:18px;border-radius:9px;background:rgba(255,255,255,.92);font-size:0;text-shadow:none;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.th em.fr{left:8px;right:auto;bottom:auto;top:9px;width:18px;height:18px;border-radius:9px;background:rgba(255,255,255,.92);font-size:0;text-shadow:none;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .th em.fr::after{content:'';position:absolute;left:6px;top:4px;width:4px;height:7px;border:solid var(--tx);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .th .up{position:absolute;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);display:flex;align-items:flex-end;padding:0 10px 9px}
 .th .up::before{content:'מעלים…';position:absolute;top:50%;left:0;right:0;transform:translateY(-50%);text-align:center;font-size:12px;font-weight:700;color:var(--tx)}
@@ -285,7 +285,7 @@ input[type=range]{width:100%;accent-color:var(--tx)}
     <div class="grid" id="grid"></div>
     <button class="drop" id="mediaBtn">הוספה מהגלריה</button>
     <input type="file" id="fMedia" accept="image/*,video/*" multiple hidden>
-    <div class="hint">הקישו על רגע כדי להתאים אותו למסך, לסובב או להסיר. לחיצה ארוכה וגרירה משנה את הסדר. מכל סרטון נבחר קטע קצר אוטומטית, בלי הסאונד.</div>
+    <div class="hint">המספר מראה את הסדר בסרט. לחיצה ארוכה וגרירה משנה את הסדר, והקשה על רגע פותחת התאמה, סיבוב או הסרה. מכל סרטון נבחר קטע קצר אוטומטית, בלי הסאונד.</div>
   </section>
 
   <section class="pn" data-step="3">
