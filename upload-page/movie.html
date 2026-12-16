@@ -934,18 +934,18 @@ async function drawPreview() {
   [[1612, 'דף בית'], [1445, 'סרטים'], [1282, 'סדרות']].forEach(([x, s]) => rtext(c, s, x, 40, FONT(900, 46)));
   c.fillStyle = RED; c.fillRect(1480, 94, 132, 5);
   let fs = 108; c.font = FONT(900, fs); c.direction = 'rtl'; while (c.measureText(title).width > 780 && fs > 50) { fs -= 4; c.font = FONT(900, fs); }
-  rtext(c, title, 1895, 180 + (108 - fs) * 0.6, FONT(900, fs));
+  rtext(c, title, 1850, 180 + (108 - fs) * 0.6, FONT(900, fs));
   const ROW = 376;                                     // TOP 10 row: badge, text and stars on one centre line
-  if (BADGE) c.drawImage(BADGE, 1764, ROW - 38, 78, 76);
+  if (BADGE) c.drawImage(BADGE, 1772, ROW - 38, 78, 76);
   { const top = 'הזוגות הטובים בעולם'; let ts = 34; c.font = FONT(700, ts); c.direction = 'rtl'; while (c.measureText(top).width > 320 && ts > 20) { ts -= 1; c.font = FONT(700, ts); }
-    const tw = midText(c, top, 1725, ROW, FONT(700, ts));
-    c.fillStyle = RED; for (let i = 0; i < 5; i++) star(c, 1372 - i * 39, ROW, 15); }
+    const tw = midText(c, top, 1733, ROW, FONT(700, ts));
+    c.fillStyle = RED; for (let i = 0; i < 5; i++) star(c, 1380 - i * 39, ROW, 15); }
   let sz = 42, lines; for (; sz >= 28; sz -= 2) { c.font = FONT(700, sz); lines = wrap(c, syn, 765); if (lines.length * sz * 1.57 <= 410) break; }
-  lines.forEach((l, i) => rtext(c, l, 1895, 448 + i * sz * 1.57, FONT(700, sz)));
-    c.fillStyle = RED; rr(c, 1600, 893, 220, 80, 6); c.fill(); midText(c, 'הפעל', 1792, 933, FONT(700, 38));
-  c.fillStyle = '#fff'; c.beginPath(); c.moveTo(1650, 913); c.lineTo(1650, 953); c.lineTo(1683, 933); c.fill();
-  c.fillStyle = '#333'; rr(c, 1312, 893, 264, 80, 6); c.fill(); midText(c, 'מועדפים', 1546, 933, FONT(700, 38));
-  c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); c.moveTo(1344, 934); c.lineTo(1358, 950); c.lineTo(1384, 916); c.stroke();
+  lines.forEach((l, i) => rtext(c, l, 1850, 448 + i * sz * 1.57, FONT(700, sz)));
+    c.fillStyle = RED; rr(c, 1630, 893, 220, 80, 6); c.fill(); midText(c, 'הפעל', 1822, 933, FONT(700, 38));
+  c.fillStyle = '#fff'; c.beginPath(); c.moveTo(1680, 913); c.lineTo(1680, 953); c.lineTo(1713, 933); c.fill();
+  c.fillStyle = '#333'; rr(c, 1342, 893, 264, 80, 6); c.fill(); midText(c, 'מועדפים', 1576, 933, FONT(700, 38));
+  c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); c.moveTo(1374, 934); c.lineTo(1388, 950); c.lineTo(1414, 916); c.stroke();
   $('#prev2').getContext('2d').drawImage($('#prev'), 0, 0); $('#prev3').getContext('2d').drawImage($('#prev'), 0, 0);
   $('#adj').hidden = !mainLocal; $('#mainZoom').value = frame().z;
 }
