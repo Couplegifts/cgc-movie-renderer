@@ -144,6 +144,7 @@ canvas.prev{width:100%;aspect-ratio:16/9;background:#000;display:block}
 .sug button{align-self:flex-start;height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--tx);background:transparent;color:var(--tx);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .cbar{display:flex;flex-direction:column;gap:8px}
 .cbar div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;font-weight:700}
+.cbar #mCount{white-space:nowrap}
 .cbar span.ok{color:var(--ok);font-weight:500;font-size:13px}.cbar span.no{color:var(--mut);font-weight:400;font-size:13px;text-align:left}
 .bar{height:4px;border-radius:4px;background:var(--soft2);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--tx);border-radius:4px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
@@ -783,7 +784,7 @@ function act(m, a) {
     pickPart(m, f).then(() => { delete poster[m.key]; uploading.set(m.key, { pct: 0 }); drawGrid(); return sendMedia(m, f); }).then(() => save({ media: ST.media }, true));
   }
   else if (m.kind === 'image') {                 // tap a photo: optional framing for the album screen
-    loadImg(local[m.key] || fileURL(m.key)).then(src => FrameKit.open({ src, rot: m.rot || 0, frame: m.frame,
+    loadImg(local[m.key] || fileURL(m.key)).then(src => FrameKit.open({ src, rot: m.rot || 0, frame: m.frame, auto: im => { const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; return w / h >= 1.3 ? { s: 1, fx: 0.5, fy: 0.42 } : { s: 0, fx: 0.5, fy: 0.42 }; },
       onSave: (fr, rot) => { m.frame = fr; m.rot = rot; save({ media: ST.media }); albumThumb(m); } }));
   }
 }
