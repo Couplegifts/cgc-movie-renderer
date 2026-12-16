@@ -1,8 +1,8 @@
 name: render movies
 on:
-  # automatic runs are turned on only after the test movies are approved:
-  # schedule:
-  #   - cron: "*/10 * * * *"
+  # every 10 minutes: movies the studio asked for, and a first cut for every movie a customer finished
+  schedule:
+    - cron: "*/10 * * * *"
   workflow_dispatch:
     inputs:
       order:
@@ -18,21 +18,31 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: anything to make?
+        id: check
+        env:
+          STUDIO_URL: https://cgc-shirts.gifts-for-couple-collection.workers.dev
+          STUDIO_PASS: ${{ secrets.STUDIO_PASS }}
+          ORDER: ${{ github.event.inputs.order }}
+          CHECK_ONLY: "1"
+        run: node render.js
       - name: tools
+        if: steps.check.outputs.n != '0'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-color-emoji fonts-culmus > /dev/null
           npm install --silent --no-audit --no-fund
           npx playwright install --with-deps chrome > /dev/null
       - name: render
+        if: steps.check.outputs.n != '0'
         env:
           STUDIO_URL: https://cgc-shirts.gifts-for-couple-collection.workers.dev
           STUDIO_PASS: ${{ secrets.STUDIO_PASS }}
           ORDER: ${{ github.event.inputs.order }}
-          MODE: ${{ github.event.inputs.mode || 'test' }}
+          MODE: ${{ github.event_name == 'schedule' && 'real' || github.event.inputs.mode || 'test' }}
         run: node render.js

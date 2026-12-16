@@ -4,7 +4,6 @@
 // browser are done with ffmpeg around it: iPhone HEVC clips are turned into H.264 first, and the sound
 // (made as Opus) is turned into AAC at the end, which the album player needs.
 // Nothing about customers is written to the log: no names, titles or file names – only order numbers.
-const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os');
 
@@ -12,6 +11,7 @@ const BASE = (process.env.STUDIO_URL || '').replace(/\/+$/, '');
 const PASS = process.env.STUDIO_PASS || '';
 const ONLY = (process.env.ORDER || '').trim().replace(/^#/, '');
 const MODE = (process.env.MODE || 'test').trim() === 'test' ? 'test' : 'real';
+const CHECK_ONLY = process.env.CHECK_ONLY === '1';                 // just say whether there is anything to make
 const MAX_MINUTES = 150, START = Date.now();
 if (!BASE || !PASS) { console.log('Missing STUDIO_URL or the STUDIO_PASS secret.'); process.exit(1); }
 const AUTH = 'Basic ' + Buffer.from('cgc:' + PASS, 'utf8').toString('base64');
@@ -117,17 +117,27 @@ async function renderOne(page, orderId, state) {
     if (!m) { log('order not found: ' + ONLY); process.exit(1); }
     list = [m.orderId];
   } else {
-    // the same rule the studio uses: submitted by the customer, no movie yet, everything needed is there
-    list = (await api('')).movies.filter(m => m.status === 'submitted' && !m.video && m.style !== 'own' && m.main && m.song && (m.media || []).length).map(m => m.orderId);
+    // 1) movies the studio asked for (the "create" button), oldest first
+    // 2) a first cut for every movie the customer finished: no movie yet, everything needed is there, not failed before
+    const all = (await api('')).movies, ready = m => m.style !== 'own' && m.main && m.song && (m.media || []).length;
+    const asked = all.filter(m => m.renderReq && ready(m)).sort((a, b) => a.renderReq - b.renderReq);
+    const first = all.filter(m => !m.renderReq && m.status === 'submitted' && !m.video && !m.renderErr && ready(m));
+    list = [...asked, ...first].map(m => m.orderId);
+  }
+  if (CHECK_ONLY) {
+    log(`${list.length} movie(s) waiting`);
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `n=${list.length}\n`);
+    return;
   }
   if (!list.length) { log('nothing to make'); return; }
+  const { chromium } = require('playwright');
   log(`${list.length} movie(s) to make, mode: ${MODE}`);
 
   const browser = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const state = { order: null, dir: null, kinds: {}, chunks: [], final: null };
   await ctx.addInitScript(({ pass }) => {
-    try { localStorage.setItem('cgcStudio', JSON.stringify({ pass })); localStorage.setItem('cgcAutoRender', 'off'); localStorage.setItem('cgcConc', '1'); } catch (e) {}
+    try { localStorage.setItem('cgcStudio', JSON.stringify({ pass })); localStorage.setItem('cgcAutoRender', 'off'); localStorage.setItem('cgcAutoRender2', 'off'); localStorage.setItem('cgcConc', '1'); } catch (e) {}
     window.RENDER_FAST = true; window.RENDER_AUDIO_CODEC = 'opus';
     // the song is analysed at the sound card's rate; studio computers run at 48 kHz, a server at 44.1 kHz,
     // which moves the beat-matched cuts – so decode at 48 kHz here too, to get the same movie as the studio
@@ -154,8 +164,9 @@ async function renderOne(page, orderId, state) {
   let ok = 0, bad = 0;
   for (const id of list) {
     if ((Date.now() - START) / 60000 > MAX_MINUTES) { log('time is up for this run – the rest wait for the next one'); break; }
-    try { await renderOne(page, id, state); ok++; }
-    catch (e) { bad++; log(`order ${String(id).slice(-4)}: ${String(e.message).slice(0, 200)}`); await page.reload({ waitUntil: 'load' }).catch(() => {}); await page.waitForFunction(() => typeof startRenderFor === 'function', null, { timeout: 60000 }).catch(() => {}); }
+    const mark = body => MODE === 'real' ? api('/' + id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(e => log('could not update the order: ' + e.message)) : null;
+    try { await renderOne(page, id, state); ok++; await mark({ renderReq: false, renderErr: null }); }
+    catch (e) { bad++; log(`order ${String(id).slice(-4)}: ${String(e.message).slice(0, 200)}`); await mark({ renderReq: false, renderErr: String(e.message).slice(0, 200) }); await page.reload({ waitUntil: 'load' }).catch(() => {}); await page.waitForFunction(() => typeof startRenderFor === 'function', null, { timeout: 60000 }).catch(() => {}); }
   }
   await browser.close();
   log(`done: ${ok} made, ${bad} failed`);
