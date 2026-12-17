@@ -62,13 +62,15 @@ async function renderOne(page, orderId, state) {
   const t0 = Date.now();
   log(`${label}: starting (${(m.media || []).length} photos/videos, ${(m.media || []).filter(x => x.kind === 'video').length} videos)`);
 
-  const res = await page.evaluate(async ({ id }) => {
+  const res = await page.evaluate(async ({ id, af }) => {
     window.__err = null; window.__out = null;
     let done; const finished = new Promise(r => { done = r; });
     window.onJobDone = (ok, info) => { if (!ok) { window.__err = (info && info.error) || 'failed'; done(); } };
     // files come from the runner (already converted where needed), and the finished movie goes back to it
     fileBlob = async (oid, name) => { const r = await fetch('/__runner/f/' + encodeURIComponent(name)); if (!r.ok) throw new Error('missing file'); return r.blob(); };
     uploadRender = async (mv, blob, ext) => { window.__out = { blob, ext }; done(); };
+    // first movie of an order: photos the customer didn't adjust are framed automatically first (saved to the order, so the studio shows them)
+    if (af && typeof autoFrameOrder === 'function') { try { window.__framed = await autoFrameOrder(id); } catch (e) { console.warn('auto frame failed', e); } }
     const mv = (await A('/' + id)).movie;
     window.__fast = await fastSupport();
     if (!window.__fast) { const has = ['VideoEncoder', 'AudioEncoder', 'VideoFrame', 'Mp4Muxer', 'OfflineAudioContext'].filter(k => !window[k]);
@@ -84,11 +86,11 @@ async function renderOne(page, orderId, state) {
       await window.__chunk(url.slice(url.indexOf(',') + 1));
     }
     let diag = {}; try { diag = { end: +(window.RENDER_EXPECT || 0).toFixed(2), period: S.beats ? +S.beats.period.toFixed(4) : null, sr: S.song && S.song.sampleRate, start: document.getElementById('songStart').value, shots: (S.media || []).length, cuts: (() => { const P = plan(); return P.cuts.map((c, i) => i ? +(c - P.cuts[i - 1]).toFixed(2) : +c.toFixed(2)).join(' '); })(), vids: (S.media || []).map(x => x.kind === 'video' ? (x.len || '') + '/' + (x.from == null ? '' : x.from) : 'i').join(',') }; } catch (e) {}
-    return { size: b.size, ext: window.__out.ext, version: mv.version || 0, diag };
-  }, { id: orderId });
+    return { size: b.size, ext: window.__out.ext, version: mv.version || 0, diag, framed: window.__framed || 0 };
+  }, { id: orderId, af: MODE === 'real' && !m.video });
   if (res.error) throw new Error('render failed: ' + String(res.error).slice(0, 160));
   const made = Date.now();
-  log(`${label}: plan ${JSON.stringify(res.diag)}`);
+  log(`${label}: plan ${JSON.stringify(res.diag)}, photos framed automatically: ${res.framed}`);
 
   const out = path.join(dir, 'made.' + res.ext), fin = path.join(dir, 'final.mp4');
   fs.writeFileSync(out, Buffer.concat(state.chunks)); state.chunks = [];
