@@ -111,8 +111,32 @@ async function renderOne(page, orderId, state) {
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
+/* a ready video the customer made: one 1920×1080 H.264 file for the album – the picture kept whole, the empty sides filled with a soft blur of itself */
+async function fixOwn(m) {
+  const id = m.orderId, label = m.orderName || ('order ' + String(id).slice(-4)), key = m.own && m.own.key, t0 = Date.now();
+  const dir = path.join(WORK, 'own-' + id); fs.mkdirSync(dir, { recursive: true });
+  const raw = path.join(dir, 'in' + path.extname(key || '.mov')), out = path.join(dir, 'album.mp4');
+  const r = await fetch(`${BASE}/api/movies/${id}/f/${encodeURIComponent(key)}`, { headers: { Authorization: AUTH } });
+  if (!r.ok) throw new Error('the customer video is missing (' + r.status + ')');
+  fs.writeFileSync(raw, Buffer.from(await r.arrayBuffer()));
+  const info = probe(raw), v = info && info.streams.find(x => x.codec_type === 'video'), dur = +(info && info.format && info.format.duration) || 0;
+  if (!v || !dur) throw new Error('could not read the customer video');
+  const kbps = Math.max(1500, Math.min(8000, Math.floor(90 * 8 * 1024 / dur) - 192));      // stays under 100 MB, the limit for one upload
+  const hdr = /arib-std-b67|smpte2084/.test(v.color_transfer || '');
+  const tone = 'zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,';
+  const graph = t => `[0:v]${t}split=2[a][b];[a]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,scale=480:270,boxblur=12:2,scale=1920:1080,eq=brightness=-0.07[bg];[b]scale=1920:1080:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,fps=30,format=yuv420p[v]`;
+  const args = t => ['-y', '-v', 'error', '-i', raw, '-filter_complex', graph(t), '-map', '[v]', '-map', '0:a:0?', '-c:v', 'libx264', '-preset', 'medium', '-b:v', kbps + 'k', '-maxrate', Math.round(kbps * 1.4) + 'k', '-bufsize', kbps * 2 + 'k', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-movflags', '+faststart', out];
+  try { run('ffmpeg', args(hdr ? tone : '')); } catch (e) { if (!hdr) throw e; run('ffmpeg', args('')); }
+  const size = fs.statSync(out).size;
+  log(`${label}: customer video ${v.width}×${v.height} ${v.codec_name}${hdr ? ' HDR' : ''}, ${dur.toFixed(1)}s → 1920×1080 H.264, ${(size / 1e6).toFixed(1)} MB in ${mins(Date.now() - t0)}`);
+  if (MODE === 'test') { log(`${label}: test run – nothing saved`); return; }
+  const up = await fetch(`${BASE}/api/movies/${id}/f/movie-v1.mp4`, { method: 'PUT', headers: { Authorization: AUTH, 'Content-Type': 'video/mp4', 'Content-Length': String(size) }, body: fs.readFileSync(out) });
+  if (!up.ok) throw new Error('saving the album video failed (' + up.status + ')');
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
 (async () => {
-  let list;
+  let list, owns = [];
   if (ONLY) {
     const all = (await api('')).movies;
     const m = all.find(x => String(x.orderId) === ONLY || String(x.orderName || '').replace(/^#/, '') === ONLY);
@@ -125,13 +149,19 @@ async function renderOne(page, orderId, state) {
     const asked = all.filter(m => m.renderReq && ready(m)).sort((a, b) => a.renderReq - b.renderReq);
     const first = all.filter(m => !m.renderReq && m.status === 'submitted' && !m.video && !m.renderErr && ready(m));
     list = [...asked, ...first].map(m => m.orderId);
+    // 3) a ready video from the customer, not yet made into an album file
+    owns = all.filter(m => m.style === 'own' && m.own && m.own.key && !m.video && !m.renderErr && !m.shipped);
   }
   if (CHECK_ONLY) {
-    log(`${list.length} movie(s) waiting`);
-    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `n=${list.length}\n`);
+    log(`${list.length} movie(s) and ${owns.length} customer video(s) waiting`);
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `n=${list.length + owns.length}\n`);
     return;
   }
-  if (!list.length) { log('nothing to make'); return; }
+  for (const m of owns) {
+    try { await fixOwn(m); }
+    catch (e) { log(`${m.orderName || m.orderId}: ${String(e.message).slice(0, 200)}`); if (MODE === 'real') await api('/' + m.orderId, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ renderErr: String(e.message).slice(0, 200) }) }).catch(() => {}); }
+  }
+  if (!list.length) { log(owns.length ? 'done' : 'nothing to make'); return; }
   const { chromium } = require('playwright');
   log(`${list.length} movie(s) to make, mode: ${MODE}`);
 
