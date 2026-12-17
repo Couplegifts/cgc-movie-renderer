@@ -1,0 +1,132 @@
+<style id="s2css">
+/* ---------- studio 2: list beside the work area, grouped actions, tabs ---------- */
+body.s2 .app{grid-template-columns:232px var(--s2w,0px) minmax(0,1fr)}
+body.s2.s2on{--s2w:340px}
+body.s2.s2on.s2col{--s2w:84px}
+#s2list{display:none;position:sticky;top:0;height:100vh;overflow:hidden;background:var(--panel);border-inline-end:1px solid var(--line);flex-direction:column;min-width:0}
+body.s2on #s2list{display:flex}
+.s2lh{padding:16px 14px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.s2t{display:flex;align-items:center;justify-content:space-between;gap:8px}.s2t b{font-size:18px}
+.s2c{height:30px;min-width:30px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;font:inherit;font-size:14px}
+.s2q{height:38px!important;font-size:14px!important}
+.s2chips{display:flex;flex-wrap:wrap;gap:6px}
+.s2chips button{height:28px;padding:0 10px;border-radius:14px;border:0;background:var(--sub);color:var(--mut);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.s2chips button.on{background:var(--pri);color:var(--pri-tx)}
+.s2chips em{font-style:normal;opacity:.75}
+.s2sort{color:var(--dim);font-size:12px}
+.s2rows{flex:1;overflow:auto}
+.s2r{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:transparent;border-inline:0;border-top:0;text-align:start;font:inherit;color:inherit}
+.s2r:hover{background:var(--hov)}
+.s2r.on{background:var(--sub);box-shadow:inset -3px 0 0 var(--pri)}
+.s2r img,.s2r .ph{width:64px;aspect-ratio:16/10;border-radius:7px;object-fit:cover;background:var(--sub);flex:none}
+.s2r .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.s2r .t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s2r .t small{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s2r .pl{align-self:flex-start;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--sub);color:var(--mut);margin-top:3px}
+.s2r .pl.todo{background:#FFF1DD;color:#9A5B00}.s2r .pl.fix{background:#E3F6F3;color:#0F766E}.s2r .pl.chg{background:#FDECEC;color:#B42318}.s2r .pl.q{background:#EFEAFF;color:#5B3BD6}.s2r .pl.ok{background:var(--green-soft);color:var(--green)}
+.s2r .w{font-size:11.5px;color:var(--dim);text-align:end;flex:none;line-height:1.35;min-width:52px}
+.s2r .w.late{color:var(--red,#C62828);font-weight:700}
+.s2empty{padding:24px 14px;color:var(--dim);font-size:13px;text-align:center}
+body.s2col .s2lh>*:not(.s2t),body.s2col .s2t b,body.s2col .s2r .t,body.s2col .s2r .w{display:none}
+body.s2col .s2r{padding:8px 10px;justify-content:center}
+body.s2col .s2r img,body.s2col .s2r .ph{width:60px}
+@media (max-width:980px){body.s2 .app{grid-template-columns:1fr}#s2list{display:none!important}}
+/* the movie page */
+body.s2 #vMovie{max-width:1400px;gap:14px}
+body.s2 #vMovie>.tools:first-child{display:none}
+body.s2on #backList{display:none}
+.s2top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:18px;align-items:start}
+.s2top.novid{grid-template-columns:1fr}
+.s2meta{display:flex;flex-direction:column;gap:12px;min-width:0}
+.s2h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.s2h h2{font-size:24px!important;margin:0}
+.s2who{color:var(--mut);font-size:13.5px}
+.s2acts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
+.s2g{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.s2g>small{width:100%;font-size:11.5px;color:var(--dim);font-weight:600;letter-spacing:.02em}
+.s2g .btn,.s2g .ghost{height:38px!important;font-size:13.5px!important;padding:0 12px!important;border-radius:10px!important}
+body.s2 #mVideo{width:100%;border-radius:12px}
+.s2tabs{display:flex;gap:4px;background:var(--sub);padding:4px;border-radius:11px;width:max-content;max-width:100%;flex-wrap:wrap}
+.s2tabs button{height:34px;padding:0 14px;border-radius:8px;border:0;background:transparent;color:var(--mut);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.s2tabs button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.s2p{display:flex;flex-direction:column;gap:12px}
+.s2p[hidden]{display:none!important}
+body.s2 #mEdit>h3{font-size:14px}
+</style>
+<script id="s2js">
+(() => {
+  document.body.classList.add('s2');
+  try { if (localStorage.getItem('cgcS2col') === '1') document.body.classList.add('s2col'); } catch (e) {}
+  const L = document.createElement('aside'); L.id = 's2list';
+  const CH = [['todo', 'דורש טיפול'], ['queue', 'בתור בשרת'], ['cust', 'אצל הלקוח לאישור'], ['wait', 'ממתינים להעלאה'], ['done', 'הושלמו'], ['all', 'הכל']];
+  L.innerHTML = `<div class="s2lh"><div class="s2t"><b>סרטים</b><button class="s2c" title="כיווץ / פתיחה של הרשימה">⇆</button></div>
+    <input class="in s2q" placeholder="חיפוש: שם, הזמנה או טלפון"><div class="s2chips">${CH.map(([k, t]) => `<button data-f="${k}">${t} <em></em></button>`).join('')}</div>
+    <small class="s2sort">ממוין לפי מי שמחכה הכי הרבה זמן</small></div><div class="s2rows"></div>`;
+  document.querySelector('.side').after(L);
+  let F = 'todo', Q = '';
+  try { F = localStorage.getItem('cgcS2f') || 'todo'; } catch (e) {}
+  const group = m => { if (m.renderReq) return 'queue'; const c = mCol(m); return ['todo', 'fixed', 'song'].includes(c) ? 'todo' : c === 'approval' ? 'cust' : c === 'wait' ? 'wait' : 'done'; };
+  const since = m => (m.status === 'changes' && lastChange(m) && lastChange(m).at) || (m.renderReq && new Date(m.renderReq).toISOString()) || (m.status === 'submitted' && m.submittedAt) || (m.status === 'rendered' && m.renderedAt) || m.updatedAt || m.createdAt;
+  const waitTxt = d => { const h = (Date.now() - new Date(d || 0).getTime()) / 36e5; return h < 1 ? 'פחות משעה' : h < 24 ? `${Math.floor(h)} שעות` : `${Math.floor(h / 24)} ימים`; };
+  const pill = m => { const c = mCol(m);
+    if (m.renderReq) return ['q', 'בתור בשרת']; if (c === 'fixed') return ['fix', 'תיקון בוצע – לשלוח'];
+    if (m.status === 'changes') return ['chg', 'ביקשו תיקון']; if (c === 'song') return ['todo', 'צריך להעלות שיר'];
+    if (m.status === 'rendered') return ['ok', 'מוכן – לשלוח']; if (m.status === 'submitted') return ['todo', m.renderErr ? 'היצירה נכשלה' : 'סיימו להעלות'];
+    return ['', STATUS[m.status] || m.status]; };
+  const norm = s => String(s || '').toLowerCase().replace(/[\s\-#]/g, '');
+  function render() {
+    const all = MOVIES || [], q = norm(Q);
+    L.querySelectorAll('.s2chips button').forEach(b => { const k = b.dataset.f; b.classList.toggle('on', k === F); b.querySelector('em').textContent = k === 'all' ? '' : all.filter(m => group(m) === k).length || ''; });
+    let list = all.filter(m => F === 'all' || group(m) === F);
+    if (q) list = all.filter(m => [m.orderName, m.orderId, m.title, mName(m), m.customer && m.customer.name, m.customer && m.customer.phone].some(v => norm(v).includes(q)));
+    list = list.slice().sort((a, b) => (F === 'done' || F === 'all') ? (b.updatedAt || '').localeCompare(a.updatedAt || '') : String(since(a) || '').localeCompare(String(since(b) || '')));
+    const cur = CUR && CUR.orderId;
+    L.querySelector('.s2rows').innerHTML = list.map(m => { const [pc, pt] = pill(m), d = since(m), late = group(m) === 'todo' && (Date.now() - new Date(d || 0)) > 2 * 864e5;
+      const img = m.main ? `<img src="${pubURL(m, m.main)}" alt="" loading="lazy">` : '<span class="ph"></span>';
+      return `<button class="s2r${m.orderId === cur ? ' on' : ''}" data-id="${m.orderId}" title="${esc(mName(m))}">${img}<span class="t"><b>${esc(mName(m))}</b><small>${esc([m.orderName, m.customer && m.customer.name].filter(Boolean).join(' · '))}</small><span class="pl ${pc}">${esc(pt)}</span></span><span class="w${late ? ' late' : ''}">מחכה<br>${waitTxt(d)}</span></button>`; }).join('') || `<div class="s2empty">${q ? 'לא נמצא' : 'אין כרגע הזמנות כאן'}</div>`;
+  }
+  L.querySelector('.s2chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; F = b.dataset.f; try { localStorage.setItem('cgcS2f', F); } catch (x) {} render(); };
+  L.querySelector('.s2q').oninput = e => { Q = e.target.value; render(); };
+  L.querySelector('.s2c').onclick = () => { document.body.classList.toggle('s2col'); try { localStorage.setItem('cgcS2col', document.body.classList.contains('s2col') ? '1' : '0'); } catch (e) {} };
+  L.querySelector('.s2rows').onclick = e => { const r = e.target.closest('.s2r'); if (r) openMovie(r.dataset.id); };
+
+  /* the movie page: header, grouped actions next to the player, tabs for the rest */
+  const V = $('#vMovie'), acts = $('#renderBtn').parentElement;
+  const top = document.createElement('div'); top.className = 's2top';
+  const meta = document.createElement('div'); meta.className = 's2meta';
+  const head = document.createElement('div'); head.className = 's2h'; head.append($('#mTitle'), $('#mStatus'));
+  const who = document.createElement('div'); who.className = 's2who';
+  acts.className = 's2acts';
+  const G = (title, ids) => { const g = document.createElement('div'); g.className = 's2g'; g.innerHTML = `<small>${title}</small>`; ids.forEach(id => { const b = $('#' + id); if (b) g.append(b); }); return g; };
+  const g1 = G('יצירה', ['renderBtn', 'renderHere']), g2 = G('ללקוח', ['sendWatch', 'dlVideo', 'dlOwn', 'sendUpload', 'reopen']), g3 = G('הזמנה', ['mDel']);
+  acts.replaceChildren(g1, g2, g3);
+  meta.append(head, who, $('#mReview'), $('#mReq'), $('#mMiss'));
+  if ($('#mQueue')) meta.append($('#mQueue'));
+  meta.append(acts, $('#mInfo'));
+  top.append(meta, $('#mVideo'));
+  V.insertBefore(top, V.children[1]);
+  // tabs inside the editing area
+  const E = $('#mEdit'), h3 = E.querySelector('h3'), toolsRow = $('#qfOpen').parentElement, hint = toolsRow.nextElementSibling;
+  const tabs = document.createElement('div'); tabs.className = 's2tabs';
+  const P = {}; const mkP = (k, t, nodes) => { const p = document.createElement('div'); p.className = 's2p'; p.dataset.tab = k; nodes.filter(Boolean).forEach(n => p.append(n)); P[k] = p; tabs.insertAdjacentHTML('beforeend', `<button data-t="${k}">${t}</button>`); return p; };
+  const pM = mkP('m', 'תמונות וסרטונים', [toolsRow, hint, $('#mThumbs')]);
+  const pT = mkP('t', 'טקסטים ומעברים', [E.querySelector('.eform')]);
+  const pS = mkP('s', 'שיר', [$('#eReq'), $('#eSongBox')]);
+  const pI = mkP('i', 'פרטי הזמנה וקישורים', [$('#mKv')]);
+  h3.after(tabs); tabs.after(pM, pT, pS, pI);
+  let T = 'm'; try { T = localStorage.getItem('cgcS2t') || 'm'; } catch (e) {}
+  const setTab = k => { T = P[k] ? k : 'm'; Object.entries(P).forEach(([kk, p]) => { p.hidden = kk !== T; }); tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === T)); try { localStorage.setItem('cgcS2t', T); } catch (e) {} };
+  tabs.onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.t); }; setTab(T);
+  // 'own video' orders have no editing area: their details still show
+  const sync = () => { const own = CUR && CUR.style === 'own'; if (own && $('#mKv').parentElement !== meta) meta.append($('#mKv')); else if (!own && $('#mKv').parentElement !== pI) pI.append($('#mKv'));
+    top.classList.toggle('novid', $('#mVideo').classList.contains('hide'));
+    const c = (CUR && CUR.customer) || {}; who.textContent = CUR ? [CUR.orderName, c.name, c.phone, shipTxt(CUR.shipped) || 'עוד לא נשלח'].filter(Boolean).join(' · ') : ''; };
+
+  /* hooks into the studio: the list follows every change */
+  const _show = show; show = function (v) { _show.apply(this, arguments); const on = v === 'vList' || v === 'vMovie'; document.body.classList.toggle('s2on', on); if (on) { if (!(MOVIES || []).length) loadList().catch(() => {}); else render(); } };
+  const _draw = drawMovieBoard; drawMovieBoard = function () { _draw.apply(this, arguments); render(); };
+  const _open = openMovie; openMovie = async function (id) { const r = await _open.apply(this, arguments); sync(); render(); const el = L.querySelector('.s2r.on'); if (el) el.scrollIntoView({ block: 'nearest' }); return r; };
+  new MutationObserver(() => top.classList.toggle('novid', $('#mVideo').classList.contains('hide'))).observe($('#mVideo'), { attributes: true, attributeFilter: ['class'] });
+  if (!$('#vMovie').classList.contains('hide') || !$('#vList').classList.contains('hide')) { document.body.classList.add('s2on'); render(); }
+})();
+</script>
