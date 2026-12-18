@@ -53,6 +53,19 @@ async function getFile(orderId, name, kind, dir) {
 }
 
 /* one order: the studio page makes the movie, ffmpeg fixes the sound, the page saves it to the order */
+/* saves a big file to the order: one request up to 90 MB, otherwise in 48 MB parts (the studio's own multipart route) */
+async function uploadBig(id, name, file) {
+  const buf = fs.readFileSync(file), size = buf.length, url = p => `${BASE}/api/movies/${id}${p}`, H = { Authorization: AUTH };
+  const put = async (u, body) => { for (let t = 0; ; t++) { try { const r = await fetch(u, { method: 'PUT', headers: { ...H, 'Content-Type': 'video/mp4', 'Content-Length': String(body.length) }, body }); if (!r.ok) throw new Error('upload answered ' + r.status); return r.json().catch(() => ({})); } catch (e) { if (t >= 3) throw e; await new Promise(z => setTimeout(z, 2000 * (t + 1))); } } };
+  if (size <= 90 * 1024 * 1024) return put(url(`/f/${name}`), buf);
+  const P = 48 * 1024 * 1024, q = encodeURIComponent;
+  const c = await fetch(url(`/mp/create?name=${q(name)}&size=${size}`), { method: 'POST', headers: H }); if (!c.ok) throw new Error('upload start answered ' + c.status);
+  const { uploadId } = await c.json(), parts = [];
+  for (let i = 0, n = Math.ceil(size / P); i < n; i++) { const r = await put(url(`/mp/part?name=${q(name)}&uploadId=${q(uploadId)}&n=${i + 1}`), buf.subarray(i * P, Math.min(size, (i + 1) * P))); parts.push({ partNumber: r.partNumber, etag: r.etag }); }
+  const d = await fetch(url(`/mp/complete?name=${q(name)}&uploadId=${q(uploadId)}`), { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ parts }) });
+  if (!d.ok) throw new Error('upload finish answered ' + d.status);
+}
+
 async function renderOne(page, orderId, state) {
   const { movie: m } = await api('/' + orderId);
   const label = m.orderName || ('order ' + String(orderId).slice(-4));
@@ -102,11 +115,7 @@ async function renderOne(page, orderId, state) {
 
   if (MODE === 'test') { log(`${label}: test run – checks passed, nothing saved to the order`); fs.rmSync(dir, { recursive: true, force: true }); return; }
   const name = `movie-v${res.version + 1}.mp4`;
-  state.final = fin;
-  await page.evaluate(async ({ id, name }) => {
-    const b = await (await fetch('/__runner/final')).blob();
-    await putBigFile(id, name, new File([b], name, { type: 'video/mp4' }), null);
-  }, { id: orderId, name });
+  await uploadBig(orderId, name, fin);     // straight from here – a 100 MB file inside the page can crash it
   log(`${label}: saved as ${name} (${MODE === 'test' ? 'test – the order itself is unchanged' : 'the order\'s new movie'}) – total ${mins(Date.now() - t0)}`);
   fs.rmSync(dir, { recursive: true, force: true });
 }
@@ -187,18 +196,23 @@ async function fixOwn(m) {
       route.fulfill({ path: file, contentType: ext === '.mp4' || ext === '.mov' ? 'video/mp4' : ext === '.png' ? 'image/png' : ext === '.mp3' ? 'audio/mpeg' : ext === '.m4a' ? 'audio/mp4' : ext === '.wav' ? 'audio/wav' : 'image/jpeg' });
     } catch (e) { route.fulfill({ status: e.status || 500, body: 'missing' }); }
   });
-  const page = await ctx.newPage();
-  page.on('pageerror', e => log('page error: ' + String(e.message).slice(0, 160)));
-  page.on('console', m => { if (m.type() === 'warning' || m.type() === 'error') log('page ' + m.type() + ': ' + m.text().replace(/[\u0590-\u05ff]+/g, '…').slice(0, 220)); });
-  await page.goto(BASE + '/studio', { waitUntil: 'load' });
-  await page.waitForFunction(() => typeof startRenderFor === 'function' && typeof putBigFile === 'function', null, { timeout: 60000 });
+  const openPage = async () => {
+    const pg = await ctx.newPage();
+    pg.on('pageerror', e => log('page error: ' + String(e.message).slice(0, 160)));
+    pg.on('console', m => { if (m.type() === 'warning' || m.type() === 'error') log('page ' + m.type() + ': ' + m.text().replace(/[\u0590-\u05ff]+/g, '…').slice(0, 220)); });
+    await pg.goto(BASE + '/studio', { waitUntil: 'load' });
+    await pg.waitForFunction(() => typeof startRenderFor === 'function' && typeof putBigFile === 'function', null, { timeout: 60000 });
+    return pg;
+  };
+  let page = await openPage();
 
   let ok = 0, bad = 0;
   for (const id of list) {
     if ((Date.now() - START) / 60000 > MAX_MINUTES) { log('time is up for this run – the rest wait for the next one'); break; }
     const mark = body => MODE === 'real' ? api('/' + id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(e => log('could not update the order: ' + e.message)) : null;
     try { await renderOne(page, id, state); ok++; await mark({ renderReq: false, renderErr: null }); }
-    catch (e) { bad++; log(`order ${String(id).slice(-4)}: ${String(e.message).slice(0, 200)}`); await mark({ renderReq: false, renderErr: String(e.message).slice(0, 200) }); await page.reload({ waitUntil: 'load' }).catch(() => {}); await page.waitForFunction(() => typeof startRenderFor === 'function', null, { timeout: 60000 }).catch(() => {}); }
+    catch (e) { bad++; log(`order ${String(id).slice(-4)}: ${String(e.message).slice(0, 200)}`); await mark({ renderReq: false, renderErr: String(e.message).slice(0, 200) });
+      try { await page.close().catch(() => {}); page = await openPage(); } catch (x) { log('could not reopen the studio: ' + String(x.message).slice(0, 120)); break; } }   // a fresh page – after a crash the old one is gone
   }
   await browser.close();
   log(`done: ${ok} made, ${bad} failed`);
