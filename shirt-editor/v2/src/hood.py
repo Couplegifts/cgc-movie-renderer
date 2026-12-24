@@ -17,7 +17,7 @@ def css(s):
     s=re.sub(r'\.sx-shirt i:nth-of-type\((\d)\)\{clip-path:inset\([^)]*\)',lambda m:(lambda n:f'.sx-shirt i:nth-of-type({n+1}){{clip-path:inset({(y0+n//3*h)*100:.2f}% {(1-x0-(n%3+1)*w)*100:.2f}% {(1-y0-(n//3+1)*h)*100:.2f}% {(x0+n%3*w)*100:.2f}%)')(int(m[1])-1),s)
     return s
 def geo(s):
-    for a,b in [('SH = { l: .247, t: .12, w: .48 }, CR = { x: .17, y: .06, w: .66, h: .70 }',f'SH = {{ l: {L}, t: {T}, w: {PW} }}, CR = {{ x: .13, y: .12, w: .74, h: .74 }}'),('(h - 710 * s) / 2 : -6; }','(h - 710 * s) / 2 : -s * 78; }'),('h / 2 - 828 * ms','h / 2 - 735 * ms'),('W / 2 - 497 * ms','W / 2 - 510 * ms'),('H / 2 - 780 * V.s','H / 2 - 735 * V.s')]:
+    for a,b in [('SH = { l: .247, t: .12, w: .48 }, CR = { x: .17, y: .06, w: .66, h: .70 }',f'SH = {{ l: {L}, t: {T}, w: {PW} }}, CR = {{ x: .13, y: .12, w: .74, h: .74 }}'),('(h - 710 * s) / 2 : -6; }','(h - 710 * s) / 2 : -s * 78; }'),('h / 2 - 828 * ms','h / 2 - 765 * ms'),('W / 2 - 497 * ms','W / 2 - 511 * ms'),('H / 2 - 780 * V.s','H / 2 - 765 * V.s')]:
         assert a in s,a; s=s.replace(a,b)
     return s
 def keys(s):
