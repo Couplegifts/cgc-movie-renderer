@@ -132,7 +132,7 @@ function refresh(){ var end = fromEnd && step < 3 && complete(), have = haveN(),
   $("sxH1").textContent = main ? "✓ התמונה הראשית" : "קודם בוחרים תמונה ראשית"; $("sxT1").textContent = main ? "" : "התמונה הגדולה של הפוסטר. הכי טוב תמונה לאורך, עם שניכם"; $("sxT1").hidden = main;
   $("sxUpT").textContent = "בחירת תמונה מהטלפון"; $("seUp").hidden = main; $("sxMain").hidden = $("sxMainB").hidden = !main;
   $("sxH2").textContent = !main ? "אחר כך 4 תמונות קטנות" : all4 ? "✓ 4 התמונות הקטנות" : "עכשיו בוחרים 4 תמונות קטנות";
-  $("seSlotMeta").textContent = !main ? "לשורה שבתחתית הפוסטר" : all4 ? "לחיצה על תמונה: החלפה, הזזה או שינוי סדר" : m4 ? "נשארו עוד " + (m4 === 3 ? "תמונה אחת" : (4 - m4) + " תמונות") : "לשורה שבתחתית הפוסטר. אפשר לסמן את כולן ביחד";
+  $("seSlotMeta").textContent = !main ? "לשורה שבתחתית הפוסטר" : all4 ? "לחיצה על תמונה: החלפה, הזזה או שינוי סדר" : m4 ? "נשארו עוד " + (m4 === 3 ? "תמונה אחת" : (4 - m4) + " תמונות") : "לשורה שלמטה. אפשר לסמן את כולן ביחד";
   $("sxUpT2").textContent = m4 ? "הוספת עוד " + (m4 === 3 ? "תמונה אחת" : (4 - m4) + " תמונות") : "בחירת 4 תמונות מהטלפון"; $("seUp2").hidden = !main || all4; $("seSlots").hidden = !m4;
   $("sxAct").hidden = pick < 1; if (pick > 0) { $("sxAct").querySelector("[data-a=prev]").disabled = pick === 4; $("sxAct").querySelector("[data-a=next]").disabled = pick === 1; }
   document.querySelectorAll("#seChips button").forEach(function(b){ b.classList.toggle("on", b.textContent === st.title); });
@@ -232,7 +232,7 @@ ccv.addEventListener("pointermove", function(e){ var o = ptrs[e.pointerId], p = 
 function upP(e){ delete ptrs[e.pointerId]; lastD = 0; } ccv.addEventListener("pointerup", upP); ccv.addEventListener("pointercancel", upP);
 ccv.addEventListener("wheel", function(e){ e.preventDefault(); zoomTo(st.photos[cur].z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
 $("seZoom").addEventListener("input", function(){ zoomTo(+this.value); });
-function closeCrop(){ $("seCrop").hidden = true; ptrs = {}; pick = walk ? -1 : pick; renderSlots(); refresh(); render(); layout(); fadeMsg(); }
+function closeCrop(){ $("seCrop").hidden = true; ptrs = {}; pick = walk ? -1 : pick; renderSlots(); refresh(); render(); layout(); fadeMsg(); if (cur === 0 && fourN() < 4) setTimeout(function(){ $("sxC2").scrollIntoView({ block: "end", behavior: "smooth" }); }, 60); }
 $("seDone").onclick = $("sxEnd").onclick = closeCrop;
 $("sxPrevP").onclick = function(){ if (cur > 1) openCrop(cur - 1, true); }; $("sxNextP").onclick = function(){ if (cur < 4) openCrop(cur + 1, true); else closeCrop(); };
 document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !$("seCrop").hidden) { e.stopImmediatePropagation(); closeCrop(); } });

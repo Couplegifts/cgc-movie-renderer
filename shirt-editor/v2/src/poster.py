@@ -89,7 +89,7 @@ var MAXH = [0, .5, .34, .7];
   $("sxH1").textContent = main ? "✓ התמונה הראשית" : "קודם בוחרים תמונה ראשית"; $("sxT1").textContent = main ? "" : "התמונה הגדולה של הפוסטר. הכי טוב תמונה לאורך, עם שניכם"; $("sxT1").hidden = main;
   $("sxUpT").textContent = "בחירת תמונה מהטלפון"; $("seUp").hidden = main; $("sxMain").hidden = $("sxMainB").hidden = !main;
   $("sxH2").textContent = !main ? "אחר כך 4 תמונות קטנות" : all4 ? "✓ 4 התמונות הקטנות" : "עכשיו בוחרים 4 תמונות קטנות";
-  $("seSlotMeta").textContent = !main ? "לשורה שבתחתית הפוסטר" : all4 ? "לחיצה על תמונה: החלפה, הזזה או שינוי סדר" : m4 ? "נשארו עוד " + (m4 === 3 ? "תמונה אחת" : (4 - m4) + " תמונות") : "לשורה שבתחתית הפוסטר. אפשר לסמן את כולן ביחד";
+  $("seSlotMeta").textContent = !main ? "לשורה שבתחתית הפוסטר" : all4 ? "לחיצה על תמונה: החלפה, הזזה או שינוי סדר" : m4 ? "נשארו עוד " + (m4 === 3 ? "תמונה אחת" : (4 - m4) + " תמונות") : "לשורה שלמטה. אפשר לסמן את כולן ביחד";
   $("sxUpT2").textContent = m4 ? "הוספת עוד " + (m4 === 3 ? "תמונה אחת" : (4 - m4) + " תמונות") : "בחירת 4 תמונות מהטלפון"; $("seUp2").hidden = !main || all4; $("seSlots").hidden = !m4;
   $("sxAct").hidden = pick < 1; if (pick > 0) { $("sxAct").querySelector("[data-a=prev]").disabled = pick === 4; $("sxAct").querySelector("[data-a=next]").disabled = pick === 1; }
 ''')
@@ -128,6 +128,7 @@ $("sxBack").onclick = function(){ setSyn(mine); mine = ""; this.hidden = true; }
 def crop(s):
     s=r(s,'"תמונה " + (i + 1) + " מתוך " + st.count','"תמונה " + i + " מתוך 4"'); s=r(s,'.disabled = i === 0;','.disabled = i === 1;'); s=r(s,'i === st.count - 1 ? "סיום"','i === 4 ? "סיום"')
     s=r(s,': "התאמה למסגרת";',': i ? "הזזה וזום" : "הפנים שלכם צריכות להיות מעל הקו"; document.querySelector("#seCrop .s").textContent = i ? "מה שבתוך המסגרת יודפס. גוררים כדי להזיז" : "גוררים את התמונה למעלה או למטה, כדי שהטקסט לא יסתיר";')
+    s=r(s,'layout(); fadeMsg(); }','layout(); fadeMsg(); if (cur === 0 && fourN() < 4) setTimeout(function(){ $("sxC2").scrollIntoView({ block: "end", behavior: "smooth" }); }, 60); }')
     s=r(s,'M = .13;','M = i ? .13 : .04;')
     s=r(s,'$("sxFit").onclick = function(){ openCrop(0, true); };','')
     s=r(s,'if (cur > 0)','if (cur > 1)'); s=r(s,'if (cur < st.count - 1)','if (cur < 4)'); pass
