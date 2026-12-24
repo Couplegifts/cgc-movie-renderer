@@ -104,7 +104,7 @@ def crop(s):
     s=r(s,'"תמונה " + (i + 1) + " מתוך " + st.count','"תמונה " + i + " מתוך 4"'); s=r(s,'.disabled = i === 0;','.disabled = i === 1;'); s=r(s,'i === st.count - 1 ? "סיום"','i === 4 ? "סיום"')
     s=r(s,'if (cur > 0)','if (cur > 1)'); s=r(s,'if (cur < st.count - 1)','if (cur < 4)'); s=r(s,'openCrop(0, true); };','openCrop(1, true); };')
     s=r(s,'  cctx.strokeStyle = "#fff";','''  /* the main photo: the dark parts and the text of the poster lie on it, so they are shown while fitting */
-  if (cur === 0 && ART.ov) { cctx.save(); cctx.beginPath(); cctx.rect(FR.x, FR.y, FR.w, FR.h); cctx.clip(); cctx.globalAlpha = .8; cctx.drawImage(ART.ov, FR.x, FR.y, FR.w, FR.w * DH / DW); cctx.restore(); }
+  if (cur === 0 && ART.ov) { cctx.save(); cctx.beginPath(); cctx.rect(FR.x, FR.y, FR.w, FR.h); cctx.clip(); cctx.globalAlpha = .8; cctx.drawImage(ART.ov, FR.x, FR.y, FR.w, FR.w * DH / DW); cctx.globalAlpha = 1; cctx.fillStyle = "#2b2b2a"; for (var q = 1; q < 5; q++) { var z = CELLS[q], f = FR.w / DW; cctx.fillRect(FR.x + z.x * f, FR.y + z.y * f, z.w * f, z.h * f); } cctx.restore(); }
   cctx.strokeStyle = "#fff";'''); return s
 # ---------- order
 def c(s):
