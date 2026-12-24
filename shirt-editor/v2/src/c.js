@@ -124,6 +124,8 @@ function floats(){ if (!window.matchMedia("(max-width:767px)").matches) return; 
     var a = document.getElementById("enable-toolbar-trigger"); if (!a) return; var b = a.getBoundingClientRect(), up = +a.dataset.sxUp || 0, box = { top: b.top + up, bottom: b.bottom + up }, n = hits(box) ? Math.round(box.bottom - r.top + 6) : 0;
     if (n !== up) { a.dataset.sxUp = n; a.style.setProperty("translate", n ? "0 -" + n + "px" : "none", "important"); } }
   function q(){ if (!t) t = requestAnimationFrame(run); } window.addEventListener("scroll", q, { passive: true }); window.addEventListener("resize", q); [0, 1500, 4000, 8000].forEach(function(d){ setTimeout(q, d); }); }
+/* phones: the page never stays shifted sideways (iPhone can scroll it towards the closed side panels) */
+window.addEventListener("scroll", function(){ if (Math.abs(window.scrollX) > 1 && window.innerWidth < 992 && (!window.visualViewport || visualViewport.scale < 1.02)) window.scrollTo({ left: 0, top: window.scrollY, behavior: "instant" }); }, { passive: true });
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", place); else place();
 window.addEventListener("load", place);
 if ("requestIdleCallback" in window) requestIdleCallback(function(){ assets(); }, { timeout: 4000 }); else setTimeout(assets, 2500);

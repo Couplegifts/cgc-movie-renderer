@@ -137,3 +137,4 @@ html.se-lock,html.se-lock body{overflow:hidden!important}
 @media (prefers-reduced-motion:reduce){.sx-stage,.sx-tee{transition:none}}
 .sx-fade{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
 #cgse.kb .sx-prog{display:none}
+@media (max-width:991px){html{overflow-x:hidden}body{overflow-x:clip}#main,body>.shopify-section:not([class*=header]){overflow-x:clip}}
