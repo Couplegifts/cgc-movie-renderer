@@ -130,7 +130,7 @@ $("sxBack").onclick = function(){ setSyn(mine); mine = ""; this.hidden = true; }
     s=cutr(s,'  document.querySelectorAll("#cgse [data-count]")','  if (isOpen()) { var id','')
     s=re.sub(r'document\.querySelectorAll\("#cgse \[data-count\]"\)[^\n]*\n','',s)
     s=r(s,'j < 0 || j >= st.count','j < 1 || j > 4'); s=r(s,'pick + (a === "next" ? 1 : -1)','pick + (a === "next" ? -1 : 1)')
-    s=cutr(s,'step === 5 ? Math.min(H * .5','+ "px"; }','step === 5 ? H * .5 : 0)) ')
+    s=cutr(s,'step === 5 ? Math.min(H * .5','+ "px"; }','step === 5 ? H * (H < 700 ? .38 : .47) : 0)) ')
     s=r(s,'"שלב " + step + " מתוך 5"','"שלב " + step + " מתוך 3"'); s=r(s,'Math.min(5, n)','Math.min(3, n)'); s=s.replace('step === 5','step === 3').replace('step < 5','step < 3').replace('step !== 5','step !== 3').replace('? 5 : step + 1','? 3 : step + 1'); s=r(s,'step === 4 ? "לראות','step === 2 ? "לראות'); s=r(s,'step === 3 || step === 4;','step === 2;')
     return s
 def crop(s):

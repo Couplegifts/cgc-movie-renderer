@@ -90,7 +90,7 @@ function layout(now){ if (!isOpen()) return; var wide = window.matchMedia("(min-
   ed.classList.toggle("kb", !wide && H < 520);
   if (now) stage.classList.add("now");
   if (!wide) { var sec = ed.querySelector('section[data-s="' + step + '"]'), free = H - ed.querySelector(".sx-head").offsetHeight - ed.querySelector(".sx-foot").offsetHeight - sec.offsetHeight;
-    stage.style.height = Math.round(Math.max(Math.min(free, H * MAXH[step]), H * (step === 2 ? .27 : .3), step === 3 ? H * .5 : 0)) + "px"; } else stage.style.height = "";
+    stage.style.height = Math.round(Math.max(Math.min(free, H * MAXH[step]), H * (step === 2 ? .27 : .3), step === 3 ? H * (H < 700 ? .38 : .47) : 0)) + "px"; } else stage.style.height = "";
   W = stage.clientWidth; var h = wide ? stage.clientHeight : parseFloat(stage.style.height), a = area(), k = 660 / DW, s = Math.min(W * .95 / (a[2] * k), h * .95 / (a[3] * k)), x = W / 2 - (a[0] + a[2] / 2) * k * s, y = h / 2 - (a[1] + a[3] / 2) * k * s;
   tee.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
   /* the whole print is always in sight, title to dedication */
