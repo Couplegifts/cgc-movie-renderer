@@ -26,7 +26,8 @@ def html(h):
     h=h[:i]+mid+h[j:]
     h=r(h,'<div class="sx-shirt" aria-hidden="true"><img id="sxS0" alt=""><i></i><i></i><i></i><i></i><i></i><i></i></div>','<div class="sx-shirt" aria-hidden="true"><canvas id="sxS0" width="400" height="566"></canvas></div>')
     h=r(h,'<span>תמונות, כותרת, שמות ותאריך</span>','<span>תמונות, שם לסרט ותקציר משלכם. מגיע במסגרת שחורה A4</span>')
-    h=r(h,'<button type="button" data-go="2">תמונות</button><button type="button" data-go="3">כותרת</button><button type="button" data-go="4">שמות ותאריך</button>','<button type="button" data-go="1">תמונות</button><button type="button" data-go="2">כותרת ותקציר</button>')
+    h=r(h,'<button type="button" data-go="2">תמונות</button><button type="button" data-go="3">כותרת</button><button type="button" data-go="4">שמות ותאריך</button>','<button type="button" data-go="1">עריכת התמונות</button><button type="button" data-go="2">עריכת הטקסט</button>')
+    h=r(h,'<div class="sx-eds">','<p class="sx-chg"><b>לא אהבתם משהו?</b> לחצו כאן, חזרו לערוך ושנו מה שתרצו:</p><div class="sx-eds">')
     h=r(h,'<section data-s="5"','<section data-s="3"'); h=r(h,'<div class="sx-tog">','<div class="sx-tog" hidden>')
     h=r(h,'על דוגמן','על הקיר'); h=h.replace('על הK','על הפוסטר')
     h=r(h,'<img id="sxTee" alt="" crossorigin="anonymous">','')
@@ -51,6 +52,7 @@ form[action*="/cart/add"] .btn-buy{display:none!important}
 #cgse .sx-stage{background:#f5efe2}
 .sx-tiles.p4{direction:rtl;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:0}.sx-tiles .se-slot canvas,.sx-modal canvas,.se-ghost canvas,.sx-tee canvas,.sx-view canvas{filter:none!important}
 .sx-tiles.p4 .se-slot.has{cursor:grab;transition:transform .15s}.sx-tiles.p4 .se-slot.over{transform:scale(1.07)}
+#cgse .sx-chg{font-size:16px;line-height:1.4;color:#57534b;margin:2px 0 -4px}#cgse .sx-chg b{display:block;color:var(--ink);font-weight:700;font-size:17px}#cgse .sx-eds button{height:48px;border-radius:24px;border-color:var(--ink);font-size:15.5px;font-weight:600}
 .sx-sug{display:flex;align-items:stretch;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:2px 16px;direction:rtl}.sx-sug::-webkit-scrollbar{display:none}.sx-sug button{flex:0 0 240px;scroll-snap-align:start;border:1px solid var(--bd);border-radius:14px;background:#fff;color:var(--ink);padding:10px 13px;font-size:14px;font-weight:400;line-height:1.4;text-align:right;display:flex;align-items:flex-start}.sx-sug button span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.sx-sug button.on{border-color:var(--gl);background:var(--gf)}
 @media(min-width:900px){.sx-sug{margin:0;padding:2px 0 6px;scroll-padding:0;scrollbar-width:thin}.sx-sug::-webkit-scrollbar{display:block;height:6px}.sx-sug::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}}
 #cgse #seTitle{text-align:right;direction:rtl}#cgse textarea{text-align:right;direction:rtl}#cgse textarea::placeholder{color:#8d887b;opacity:1}
