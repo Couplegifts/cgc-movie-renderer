@@ -1,4 +1,5 @@
 import json,re,sys
+HOOD=len(sys.argv)>1 and sys.argv[1]=='hood'
 L='/home/claude/tee/live/'; a=open(L+'js_a').read(); b=open(L+'js_b').read(); c=open(L+'js_c').read()
 def cut(s,x,y): i=s.index(x); return s[i:s.index(y,i)]
 def rep(s,x,y): assert x in s,x[:60]; return s.replace(x,y)
@@ -13,7 +14,7 @@ I['LAY']=''.join(f'<button type="button" data-count="{n}">{mini(n)}<span>{n} ת�
 h=open('ui.html').read()
 for k,v in I.items(): h=rep(h,'{'+k+'}',v)
 h=re.sub(r'\n\s*','',h)
-H=json.load(open('model2.json'))
+H=json.load(open('hmodel.json' if HOOD else 'model2.json'))
 css=rep(open('ui.css').read(),'{M3}',','.join(f'{v:.7f}' for v in [H[0][0],H[1][0],0,H[2][0],H[0][1],H[1][1],0,H[2][1],0,0,1,0,H[0][2],H[1][2],0,1]))
 # --- base: drawing engine unchanged, except: 6 photos as the start, clearer empty places, no orange dot in the preview
 a=a[:a.index('/* hooks for the extras')]
@@ -33,9 +34,11 @@ i=u.index('var baseSlots = renderSlots;'); u=u[:i]+u[u.index('\n',i)+1:]
 u=rep(u,'function showErr(node){ var err = $("seCartErr"); err.hidden = false; err.innerHTML = ""; err.appendChild(node); }','function showErr(node){ var err = $("seCartErr"); err.hidden = false; err.innerHTML = ""; err.appendChild(node); layout(); }')
 u=rep(u,'''showErr(errNode("שמירת העיצוב נכשלה ולכן הוא הוסר מהעגלה. העיצוב שלכם עדיין כאן: לחצו שוב על הוספה לעגלה, או")); openEd(3);''','''openEd(5); showErr(errNode("שמירת העיצוב נכשלה ולכן הוא הוסר מהעגלה. העיצוב שלכם עדיין כאן: לחצו שוב על הוספה לעגלה, או"));''')
 c2=rep(c2,'{UPLOAD}',u)
-V=json.load(open('img.json'))
+V=json.load(open('img-hood.json' if HOOD else 'img.json'))
 pre='''/* Couple shirt editor v2 (step by step). Source: shirt-editor/v2 in the store's GitHub repository. */
 (function(){ var CFG = window.CGSE_CFG = window.CGSE_CFG || { variantIds: [] }; CFG.img = CFG.img || %s;
 var s = document.createElement("style"); s.textContent = %s; document.head.appendChild(s); document.currentScript.insertAdjacentHTML("beforebegin", %s); })();
 '''%(json.dumps(V),json.dumps(css,ensure_ascii=False),json.dumps(h,ensure_ascii=False))
-open('cgse.js','w').write(pre+a+b2+c2); print(len(pre+a+b2+c2))
+if HOOD:
+    import hood; css2=hood.css(css); pre=pre.replace(json.dumps(css,ensure_ascii=False),json.dumps(css2,ensure_ascii=False)); pre,a,b2,c2=[hood.words(x) for x in (pre,a,b2,c2)]; b2=hood.geo(b2); c2=hood.keys(c2)
+open('cgse-hood.js' if HOOD else 'cgse.js','w').write(pre+a+b2+c2); print(len(pre+a+b2+c2))
