@@ -1,0 +1,85 @@
+/* ---------- order ---------- */
+var W = "https://cgc-shirts.gifts-for-couple-collection.workers.dev";
+function problems(){ return [[haveN() === st.count, haveN() === st.count ? st.count + " תמונות" : "חסרות " + (st.count - haveN()) + " תמונות", 2], [!!st.title.trim(), "כותרת", 3], [!!st.name.trim(), "שם", 4], [!!st.date, "תאריך", 4]]; }
+function complete(){ return problems().every(function(it){ return it[0]; }); }
+function waHref(){ return "https://wa.me/" + CFG.whatsapp + "?text=" + encodeURIComponent("היי, אני מעצב/ת חולצת זוג באתר ואשמח לעזרה.\nכותרת: " + (st.title || "-") + " · שם: " + (st.name || "-") + " · תמונות: " + haveN() + "/" + st.count + " · שלב: " + STEPS[step - 1]); }
+function refreshWa(){ var h = waHref(); document.querySelectorAll(".se-walink").forEach(function(a){ a.href = h; }); }
+document.addEventListener("pointerdown", function(e){ if (e.target.closest && e.target.closest(".se-walink")) refreshWa(); }, true);
+document.addEventListener("focusin", function(e){ if (e.target.closest && e.target.closest(".se-walink")) refreshWa(); });
+var card = $("seCard"), mini = $("seMini"), mraf = 0, histOn = false;
+document.body.appendChild(ed);
+ed.addEventListener("keydown", function(e){ if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); e.target.blur(); } });
+function isOpen(){ return ed.classList.contains("se-show"); }
+function firstLack(){ for (var s = 2; s < 5; s++) if (lacks(s)) return s; return 5; }
+function openEd(n){ assets(); if (!isOpen()) { ed.classList.add("se-show"); document.documentElement.classList.add("se-lock"); if (!histOn) { histOn = true; try { history.pushState({ cgse: 1 }, ""); } catch (e) {} } }
+  goStep(n || (complete() ? 5 : haveN() ? firstLack() : 1)); renderSlots(); fitView(); render(); }
+function closeEd(quiet){ if (!isOpen()) return; ed.classList.remove("se-show"); document.documentElement.classList.remove("se-lock"); if (histOn && !quiet) { histOn = false; try { history.back(); } catch (e) {} } if (!quiet) schedulePrep(); drawMini(); }
+/* the phone's back button goes one step back instead of leaving the page */
+window.addEventListener("popstate", function(){ if (!histOn) return; histOn = false; if (!isOpen()) return; if (!$("seCrop").hidden) { $("seCrop").hidden = true; renderSlots(); } else if (step > 1) goStep(step - 1); else { closeEd(); return; } histOn = true; try { history.pushState({ cgse: 1 }, ""); } catch (e) {} });
+function started(){ return !!(st.name || st.date || st.photos.some(Boolean)); }
+function drawMini(){ if (mraf) return; mraf = requestAnimationFrame(function(){ mraf = 0; if (isOpen()) return; var done = complete(); $("sxReady").hidden = !done;
+  if (done) { var p = shirtPic(276); if (p) { mini.width = p.width; mini.height = p.height; mini.getContext("2d").drawImage(p, 0, 0); } buyLabel($("seOpen")); } else $("seOpen").textContent = st.photos.some(Boolean) ? "להמשיך לעצב את החולצה" : "להתחיל לעצב את החולצה"; }); }
+$("seOpen").onclick = function(){ if (complete()) addNow(); else openEd(); }; $("sxEdit").onclick = mini.onclick = function(){ openEd(5); }; $("seClose").onclick = function(){ closeEd(); };
+function addNow(){ var f = ourForm(), b = f && f.querySelector("[name=add]"); if (b) b.click(); }
+$("seAdd").onclick = addNow;
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && isOpen() && $("seCrop").hidden) closeEd(); });
+{UPLOAD}
+/* ---------- the design kept on this device: picture for the cart, and everything needed to edit it again ---------- */
+var DB = null, editId = new URLSearchParams(location.search).get("cgse_edit");
+function db(){ return DB || (DB = new Promise(function(res, rej){ var r = indexedDB.open("cgse", 1); r.onupgradeneeded = function(){ r.result.createObjectStore("d"); }; r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; })); }
+function dbPut(k, v){ return db().then(function(d){ return new Promise(function(res, rej){ var t = d.transaction("d", "readwrite"); t.objectStore("d").put(v, k); t.oncomplete = res; t.onerror = t.onabort = function(){ rej(t.error); }; }); }); }
+function dbGet(k){ return db().then(function(d){ return new Promise(function(res){ var q = d.transaction("d").objectStore("d").get(k); q.onsuccess = function(){ res(q.result); }; q.onerror = function(){ res(null); }; }); }).catch(function(){ return null; }); }
+function keep(id){ try { var pic = shirtPic(560); if (pic) localStorage.setItem("cgse-prev-" + id, pic.toDataURL("image/jpeg", .8)); } catch (e) { console.warn("[cgse] picture", e); }
+  var s = { title: st.title, name: st.name, date: st.date, d1: st.d1, d2: st.d2, count: st.count, at: Date.now() };
+  return Promise.all(st.photos.slice(0, st.count).map(function(q){ return q ? toBlob(q.src, "image/jpeg", .92).then(function(b){ return { b: b, w: q.w, h: q.h, ow: q.ow, oh: q.oh, z: q.z, cx: q.cx, cy: q.cy }; }) : null; })).then(function(ph){ s.photos = ph; return dbPut(id, s); }).catch(function(e){ console.warn("[cgse] keep", e); }); }
+function fill(r){ st.count = LAYOUTS[r.count] ? r.count : st.count; [["seTitle", "title"], ["seName", "name"], ["seDate", "date"], ["seD1", "d1"], ["seD2", "d2"]].forEach(function(f){ var el = $(f[0]); el.value = r[f[1]] || ""; el.dispatchEvent(new Event("input")); }); }
+function restore(r){ return Promise.all((r.photos || []).map(function(q){ if (!q) return null; return new Promise(function(res){ var u = URL.createObjectURL(q.b), im = new Image(); im.onload = function(){ var c = document.createElement("canvas"); c.width = q.w; c.height = q.h; c.getContext("2d").drawImage(im, 0, 0, q.w, q.h); URL.revokeObjectURL(u); res({ src: c, w: q.w, h: q.h, ow: q.ow, oh: q.oh, z: q.z, cx: q.cx, cy: q.cy }); }; im.onerror = function(){ res(null); }; im.src = u; }); }))
+  .then(function(ph){ fill(r); st.photos = ph; persist(); openEd(); }); }
+if (editId) { var oldKey = null; try { oldKey = localStorage.getItem("cgse-key-" + editId); } catch (e) {}
+  dbGet(editId).then(function(r){ return r || (oldKey ? dbGet(oldKey) : null); }).then(function(r){ if (r) return restore(r);
+    return fetch("/cart.js").then(function(x){ return x.json(); }).then(function(c){ var it = c.items.find(function(i){ return i.properties && i.properties["_מזהה עיצוב"] === editId; }); if (!it) return; var p = it.properties, d = /^(\d+)\/(\d+)\/(\d+)$/.exec(p["תאריך"] || ""), dd = (p["הקדשה"] || "").split(" / ");
+      fill({ title: p["כותרת"], name: p["שם"], date: d ? "20" + ("0" + d[3]).slice(-2) + "-" + ("0" + d[2]).slice(-2) + "-" + ("0" + d[1]).slice(-2) : "", d1: dd[0], d2: dd[1], count: +p["כמות תמונות"] || 0 }); openEd(2);
+      msg("הטקסטים חזרו. את התמונות צריך להעלות שוב, כי הן לא נשמרו בדפדפן הזה."); }); }).catch(function(e){ console.warn("[cgse] edit", e); }); }
+/* editing from the cart: once the new design is in the cart, the old line goes */
+function replaceOld(oldId, newId){ var n = 0; (function poll(){ fetch("/cart.js").then(function(r){ return r.json(); }).then(function(c){ var P = function(id){ return c.items.filter(function(i){ return i.properties && i.properties["_מזהה עיצוב"] === id; }); };
+  if (!P(newId).length) { if (++n < 40) setTimeout(poll, 500); return; }
+  P(oldId).reduce(function(pr, it){ return pr.then(function(){ return fetch("/cart/change.js", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: it.key, quantity: 0 }) }); }); }, Promise.resolve()).then(function(){ var go = function(){ location.href = "/cart"; }; Promise.all(Array.from(pending)).then(go, function(){}); }); }).catch(function(){}); })(); }
+var adding = false;
+function finalize(form){ if (adding) return;
+  var miss = problems().filter(function(it){ return !it[0]; });
+  if (miss.length) { openEd(started() ? miss[0][2] : 1); if (started()) msg("כדי להוסיף לעגלה חסר: " + miss.map(function(m){ return m[1]; }).join(", ")); return; }
+  adding = true; clearTimeout(prepT); $("seAdd").disabled = $("seOpen").disabled = true;
+  var job = prepare(), props = cartProps(job);
+  form.querySelectorAll("input[data-cgse]").forEach(function(x){ x.remove(); });
+  Object.keys(props).forEach(function(k){ if (!props[k]) return; var x = document.createElement("input"); x.type = "hidden"; x.name = "properties[" + k + "]"; x.value = props[k]; x.setAttribute("data-cgse", "1"); form.appendChild(x); });
+  up = { id: null, sig: null, job: null, ver: 0 }; watch(job);
+  Promise.race([keep(job.id), new Promise(function(r){ setTimeout(r, 4000); })]).then(function(){ adding = false; $("seAdd").disabled = $("seOpen").disabled = false; closeEd(true); clearTimeout(prepT); fromEnd = false;
+    form.__cgseReady = true; var btn = form.querySelector("[name=add]"); if (form.requestSubmit) form.requestSubmit(btn || undefined); else btn.click(); if (editId && editId !== job.id) { replaceOld(editId, job.id); editId = null; } }); }
+function isOurForm(f){ var idEl = f && f.querySelector && f.querySelector("[name=id]"); return !!(idEl && CFG.variantIds.indexOf(+idEl.value) > -1 && f.querySelector("[name=add]")); }
+function ourForm(){ return Array.prototype.find.call(document.querySelectorAll("form"), isOurForm); }
+document.addEventListener("submit", function(e){ var f = e.target; if (!isOurForm(f)) return;
+  if (f.__cgseReady) { f.__cgseReady = false; return; }
+  e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation(); finalize(f); }, true);
+/* ---------- product page: size buttons (they drive the store's own size field) and one clear button ---------- */
+function sizeSel(){ var f = ourForm(); return f && f.querySelector("select.product-option"); }
+function sizeNow(){ var s = sizeSel(); return s ? s.value : ""; }
+function place(){ var f = ourForm(); if (!f || card.dataset.on) return; var btn = f.querySelector("[name=add]"), row = btn.closest(".d-flex") || btn, sels = f.querySelectorAll("select.product-option"), s = sels[0];
+  card.dataset.on = "1"; row.parentNode.insertBefore(card, row); card.hidden = false; row.classList.add("sx-hidden");
+  if (sels.length === 1 && s.options.length < 9) { var g = card.querySelector(".sx-size-g"), wrap = s.closest(".product-options") || s.parentNode; wrap.classList.add("sx-hidden"); $("sxSize").hidden = false;
+    var sync = function(){ Array.prototype.forEach.call(g.children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.v === s.value)); }); drawMini(); };
+    Array.prototype.forEach.call(s.options, function(o){ var b = document.createElement("button"), v = (window.productVariants || []).find(function(x){ return x.options && x.options[0] === o.value; }); b.type = "button"; b.dataset.v = o.value; b.textContent = o.textContent.trim(); b.disabled = !!(v && !v.available); b.onclick = function(){ s.value = o.value; s.dispatchEvent(new Event("change", { bubbles: true })); sync(); }; g.appendChild(b); });
+    s.addEventListener("change", sync); sync(); }
+  drawMini(); floats(); }
+/* the floating WhatsApp and accessibility buttons do not sit on top of the size and design buttons on phones */
+function floats(){ if (!window.matchMedia("(max-width:767px)").matches) return; var t = 0;
+  function run(){ t = 0; var r = card.getBoundingClientRect(), vh = window.innerHeight, near = r.top < vh - 6 && r.bottom > vh - 90;
+    document.querySelectorAll(".wa-popup ~ div").forEach(function(w){ var r2 = w.getBoundingClientRect(); if (getComputedStyle(w).position === "fixed" && r2.width > 30 && r2.width < 90 && r2.height < 90) w.classList.toggle("sx-fade", near); });
+    var a = document.querySelector("#enable-toolbar-trigger,.enable-toolbar-trigger"); if (a) { a.style.setProperty("transition", "transform .2s"); a.style.setProperty("transform", near ? "translateY(-" + Math.round(vh - r.top + 4) + "px)" : "none", "important"); } }
+  function q(){ if (!t) t = requestAnimationFrame(run); } window.addEventListener("scroll", q, { passive: true }); window.addEventListener("resize", q); [0, 1500, 4000, 8000].forEach(function(d){ setTimeout(q, d); }); }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", place); else place();
+window.addEventListener("load", place);
+if ("requestIdleCallback" in window) requestIdleCallback(function(){ assets(); }, { timeout: 4000 }); else setTimeout(assets, 2500);
+renderSlots(); goStep(1); refreshWa();
+if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("100px " + F), document.fonts.load("100px " + FO)]).then(function(){ render(); drawMini(); }, render);
+window.CGSE_API = { st: st, open: openEd, step: goStep, render: render, slots: renderSlots, pic: shirtPic, DW: DW, DH: DH };
+})();
