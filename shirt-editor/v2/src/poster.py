@@ -85,7 +85,7 @@ var MAXH = [0, .5, .4, .7];
     s=s[:i]+'''function bind(id, key, cid){ var el = $(id); el.value = st[key]; var cnt = function(){ $(cid).textContent = el.value.length + "/" + el.maxLength; };
   el.addEventListener("input", function(){ st[key] = el.value; cnt(); msg(key === "name" && synLines(st.name) > SYN.maxLines ? "התקציר ארוך מדי לפוסטר, קצרו קצת" : ""); persist(); saveDraft(); refresh(); layout(); render(); }); cnt(); }
 TITLES.forEach(function(t){ var b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = function(){ $("seTitle").value = t; $("seTitle").dispatchEvent(new Event("input")); }; $("seChips").appendChild(b); });
-FONTS.forEach(function(f, i){ var b = document.createElement("button"); b.type = "button"; b.style.fontFamily = "'" + f[1] + "', Heebo, sans-serif"; b.style.fontWeight = f[2]; b.textContent = f[0]; b.onclick = function(){ st.font = i; persist(); saveDraft(); refresh(); render(); }; $("sxFonts").appendChild(b); });
+FONTS.forEach(function(f, i){ var b = document.createElement("button"); b.type = "button"; b.style.setProperty("font-family", "'" + f[1] + "', Heebo, sans-serif", "important"); b.style.setProperty("font-weight", f[2], "important"); b.textContent = f[0]; b.onclick = function(){ st.font = i; persist(); saveDraft(); refresh(); render(); }; $("sxFonts").appendChild(b); });
 bind("seTitle", "title", "seCTitle"); bind("seName", "name", "seCName");
 $("sxSug").onclick = function(){ $("seName").value = SYNS[(SYNS.indexOf(st.name) + 1) % SYNS.length]; $("seName").dispatchEvent(new Event("input")); };
 '''+s[j:]
