@@ -15,6 +15,8 @@ var raf = 0, openView, closeView;
 function render(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; if (isOpen()) { if (view === "model" && step === 5) onFabric(cvM, RW, shMod, false); else onFabric(cv, RW, shFlat, step < 5); } refresh(); drawMini(); }); }
 /* tee photo with the print on it, as one picture (cart, product page) */
 var SH = { l: .247, t: .12, w: .48 }, CR = { x: .17, y: .06, w: .66, h: .70 };
+/* the model picture: its width, and where the print is on it (left-right middle, top, bottom) */
+var MB = { w: 1000, x: 497, t: 470, b: 1082 };
 function shirtPic(W){ if (!teeImg.naturalWidth) return null; var nw = teeImg.naturalWidth, nh = teeImg.naturalHeight, k = W / (CR.w * nw), H = Math.round(CR.h * nh * k), c = document.createElement("canvas"); c.width = W; c.height = H;
   var x = c.getContext("2d"); x.fillStyle = "#f3f1ec"; x.fillRect(0, 0, W, H); x.globalCompositeOperation = "multiply"; x.drawImage(teeImg, CR.x * nw, CR.y * nh, CR.w * nw, CR.h * nh, 0, 0, W, H);
   var dw = Math.round(SH.w * nw * k), d = document.createElement("canvas"); onFabric(d, Math.max(dw, 400), shFlat, false); x.globalCompositeOperation = "screen"; x.drawImage(d, (SH.l - CR.x) * nw * k, (SH.t - CR.y) * nh * k, dw, dw * DH / DW); return c; }
@@ -24,12 +26,13 @@ function layout(now){ if (!isOpen()) return; var wide = window.matchMedia("(min-
   ed.classList.toggle("kb", !wide && H < 520);
   if (now) stage.classList.add("now");
   if (!wide) { var sec = ed.querySelector('section[data-s="' + step + '"]'), free = H - ed.querySelector(".sx-head").offsetHeight - ed.querySelector(".sx-foot").offsetHeight - sec.offsetHeight;
-    stage.style.height = Math.round(Math.max(Math.min(free, H * MAXH[step]), H * (step === 2 ? .27 : .3))) + "px"; } else stage.style.height = "";
+    stage.style.height = Math.round(Math.max(Math.min(free, H * MAXH[step]), H * (step === 2 ? .27 : .3), step === 5 ? Math.min(H * .5, Math.max(240, (MB.b - MB.t + 46) * stage.clientWidth / MB.w)) : 0)) + "px"; } else stage.style.height = "";
   W = stage.clientWidth; var h = wide ? stage.clientHeight : parseFloat(stage.style.height), s, x, y, pw = SH.w * 660, px = SH.l * 660, py = SH.t * 710, a = AREA[step];
   if (a) { var k = pw / DW, cy = py + (a[1] + a[3] / 2) * k; s = Math.min(W * (wide ? .8 : .93) / pw, h * .86 / (a[3] * k), 3); s = Math.max(s, Math.min(h * 1.12 / 660, W / 660)); x = W / 2 - (px + pw / 2) * s; y = h / 2 - cy * s; y = Math.min(y, wide ? 20 : -4); }
   else { s = wide ? Math.min(W / 660, h / 710) * 1.02 : (step === 2 ? h * 1.26 : h * 1.17) / 660; x = W / 2 - (px + pw / 2) * s; y = wide ? (h - 710 * s) / 2 : -6; }
   tee.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
-  var ms = Math.max(W / 1000, h / 1333, Math.min(W / 790, h / 1010)), mx = Math.min(0, Math.max(W - 1000 * ms, W / 2 - 497 * ms)), my = Math.min(0, Math.max(h - 1333 * ms, h / 2 - 828 * ms)); $("sxModel").style.transform = "translate(" + mx + "px," + my + "px) scale(" + ms + ")";
+  /* the whole print is always in sight, title to dedication */
+  var mc = (MB.t + MB.b) / 2, ms = Math.min(Math.max(W / MB.w, h / 1333, Math.min(W / 790, h / 1010)), h / (MB.b - MB.t + 40)), mx = MB.w * ms < W ? (W - MB.w * ms) / 2 : Math.min(0, Math.max(W - MB.w * ms, W / 2 - MB.x * ms)), my = Math.min(0, Math.max(h - 1333 * ms, h / 2 - mc * ms)); $("sxModel").style.transform = "translate(" + mx + "px," + my + "px) scale(" + ms + ")";
   if (now) requestAnimationFrame(function(){ requestAnimationFrame(function(){ stage.classList.remove("now"); }); }); }
 function fitView(){ if (!isOpen()) return; var v = window.visualViewport; if (v && v.scale < 1.05) { ed.style.height = v.height + "px"; ed.style.top = v.offsetTop + "px"; } layout(true); var a = document.activeElement; if (ed.classList.contains("kb") && a && a.tagName === "INPUT" && ed.contains(a)) a.scrollIntoView({ block: "nearest" }); }
 window.addEventListener("resize", fitView); if (window.visualViewport) { visualViewport.addEventListener("resize", fitView); visualViewport.addEventListener("scroll", fitView); }
@@ -37,11 +40,11 @@ function setView(v){ view = v; $("seVD").setAttribute("aria-pressed", String(v !
 $("seVD").onclick = function(){ setView("tee"); }; $("seVS").onclick = function(){ setView("model"); };
 /* a tap on the shirt opens it full screen, to look closely: tap or pinch to enlarge, drag to move */
 (function(){ var box = $("sxVB"), inn = $("sxVI"), V = null, P = {}, base = null, moved = 0; document.body.appendChild($("sxView"));
-  function put(an){ inn.style.transition = an ? "transform .25s ease" : "none"; var sw = V.w * V.s, sh = V.h * V.s, W = box.clientWidth, H = box.clientHeight - 76; V.x = sw < W ? (W - sw) / 2 : Math.min(0, Math.max(W - sw, V.x)); V.y = sh < H ? (H - sh) / 2 : Math.min(0, Math.max(H - sh, V.y)); inn.style.transform = "translate(" + V.x + "px," + V.y + "px) scale(" + V.s + ")"; }
-  function scaleAt(s, cx, cy, an){ s = Math.max(V.min, Math.min(V.min * 6, s)); V.x = cx - (cx - V.x) * s / V.s; V.y = cy - (cy - V.y) * s / V.s; V.s = s; put(an); }
+  function put(an){ inn.style.transition = an ? "transform .25s ease" : "none"; var sw = V.w * V.s, sh = V.h * V.s, W = box.clientWidth, H = box.clientHeight; V.x = sw < W ? (W - sw) / 2 : Math.min(0, Math.max(W - sw, V.x)); V.y = sh < H ? (H - sh) / 2 : Math.min(0, Math.max(H - sh, V.y)); inn.style.transform = "translate(" + V.x + "px," + V.y + "px) scale(" + V.s + ")"; }
+  function scaleAt(s, cx, cy, an){ var bx = box.getBoundingClientRect(); cx -= bx.left; cy -= bx.top; s = Math.max(V.min, Math.min(V.min * 6, s)); V.x = cx - (cx - V.x) * s / V.s; V.y = cy - (cy - V.y) * s / V.s; V.s = s; put(an); }
   openView = function(){ var m = view === "model" && step === 5, src = m ? $("sxModel") : tee, n = src.cloneNode(true); n.hidden = false; [n].concat(Array.prototype.slice.call(n.querySelectorAll("[id]"))).forEach(function(x){ x.removeAttribute("id"); });
-    inn.innerHTML = ""; inn.appendChild(n); onFabric(n.querySelector("canvas"), 1500, m ? shMod : shFlat, false); $("sxView").hidden = false; var w = m ? 1000 : 660, h = m ? 1333 : 710, W = box.clientWidth, H = box.clientHeight - 76;
-    V = { w: w, h: h, x: 0, y: 0 }; V.s = V.min = m ? Math.max(W / w, H / h) : Math.min(W * 1.22 / w, H / h); V.x = (W - w * V.s) / 2; V.y = m ? H / 2 - 780 * V.s : (H - h * V.s) / 2; put(); $("sxVX").focus({ preventScroll: true }); };
+    inn.innerHTML = ""; inn.appendChild(n); onFabric(n.querySelector("canvas"), 1500, m ? shMod : shFlat, false); $("sxView").hidden = false; var w = m ? MB.w : 660, h = m ? 1333 : 710, W = box.clientWidth, H = box.clientHeight;
+    V = { w: w, h: h, x: 0, y: 0 }; V.s = V.min = m ? Math.min(Math.max(W / w, H / h), H / (MB.b - MB.t + 60)) : Math.min(W * 1.12 / w, H / h); V.x = m ? W / 2 - MB.x * V.s : (W - w * V.s) / 2; V.y = m ? H / 2 - (MB.t + MB.b) / 2 * V.s : (H - h * V.s) / 2; put(); $("sxVX").focus({ preventScroll: true }); };
   closeView = function(){ $("sxView").hidden = true; inn.innerHTML = ""; P = {}; };
   function pts(){ return Object.keys(P).map(function(k){ return P[k]; }); }
   function mark(){ var p = pts(); base = p.length > 1 ? { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), s: V.s } : null; }
