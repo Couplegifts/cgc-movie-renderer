@@ -46,7 +46,7 @@ function openDrawer(){ var oc = document.getElementById("offcanvas-cart"); if (!
 $("sxToCart").onclick = function(e){ if (openDrawer()) e.preventDefault(); };
 $("seOpen").onclick = function(){ if (added) newShirt(); else if (complete()) addNow(); else openEd(); }; /* a shirt that is already in the cart: change it there instead of adding another one */
 $("sxEdit").onclick = mini.onclick = function(){ if (added && lastId) editId = lastId; openEd(5); }; $("seClose").onclick = function(){ closeEd(); };
-function addNow(){ var f = ourForm(), b = f && f.querySelector("[name=add]"); if (b) b.click(); }
+function addNow(){ var f = ourForm(); if (f) finalize(f); }
 $("seAdd").onclick = addNow;
 document.addEventListener("keydown", function(e){ if (e.key === "Escape" && isOpen() && $("seCrop").hidden) closeEd(); });
 {UPLOAD}
@@ -91,15 +91,19 @@ function finalize(form, more){ if (adding) return;
   up = { id: null, sig: null, job: null, ver: 0 }; watch(job);
   var was = editId, idle = function(){ adding = false; $("seAdd").disabled = $("seOpen").disabled = $("sxMoreB").disabled = false; $("sxMoreB").textContent = "לעצב עוד חולצה"; };
   Promise.race([keep(job.id), new Promise(function(r){ setTimeout(r, 4000); })]).then(function(){ clearTimeout(prepT);
-    /* "one more shirt": add this one quietly and go straight to the next */
-    if (more) return fetch("/cart/add.js", { method: "POST", body: new FormData(form) }).then(function(res){ if (!res.ok) throw new Error("add " + res.status); inCart++; added = true; lastId = job.id; if (window.refreshCartContents) window.refreshCartContents(res); idle(); newShirt(); $("sxS1").textContent = "✓ החולצה הראשונה בעגלה. עכשיו מעצבים את השנייה"; layout(); })
-      .catch(function(e){ console.warn("[cgse] add", e); idle(); msg("ההוספה לעגלה לא הצליחה, נסו שוב"); });
-    idle(); closeEd(true); fromEnd = false; added = true; lastId = job.id; editId = null; saveDraft();
-    form.__cgseReady = true; var btn = form.querySelector("[name=add]"); if (form.requestSubmit) form.requestSubmit(btn || undefined); else btn.click(); drawMini(); if (was && was !== job.id) replaceOld(was, job.id); }); }
+    return addForm(form).then(function(res){ inCart++; added = true; lastId = job.id; editId = null; idle(); fromEnd = false;
+      if (window.refreshCartContents) window.refreshCartContents(res);
+      /* "one more shirt": this one went in quietly, go straight to the next */
+      if (more) { newShirt(); $("sxS1").textContent = "✓ החולצה הראשונה בעגלה. עכשיו מעצבים את השנייה"; layout(); return; }
+      closeEd(true); clearTimeout(prepT); saveDraft(); drawMini(); if (!openDrawer()) { if (pending.size) Promise.all(Array.from(pending)).then(function(){ location.href = "/cart"; }); else location.href = "/cart"; } if (was && was !== job.id) replaceOld(was, job.id); })
+      .catch(function(e){ console.warn("[cgse] add", e); idle(); if (!isOpen()) openEd(5); msg("ההוספה לעגלה לא הצליחה, נסו שוב"); }); }); }
+/* straight to the cart: the old option fields of the product (their app hides behind the editor) are left out */
+function addForm(form){ var d = new FormData(form); form.querySelectorAll(".easify-product-options [name],#textfieldapp [name],[data-upload-lift] [name]").forEach(function(x){ if (!x.hasAttribute("data-cgse")) d.delete(x.name); }); Array.from(d.keys()).forEach(function(k){ if (/^properties\[_tpo|^tpo_/.test(k)) d.delete(k); });
+  form.querySelectorAll("input[data-cgse]").forEach(function(x){ d.set(x.name, x.value); });
+  return fetch("/cart/add.js", { method: "POST", body: d }).then(function(res){ if (!res.ok) throw new Error("add " + res.status); return res; }); }
 function isOurForm(f){ var idEl = f && f.querySelector && f.querySelector("[name=id]"); return !!(idEl && CFG.variantIds.indexOf(+idEl.value) > -1 && f.querySelector("[name=add]")); }
 function ourForm(){ return Array.prototype.find.call(document.querySelectorAll("form"), isOurForm); }
 document.addEventListener("submit", function(e){ var f = e.target; if (!isOurForm(f)) return;
-  if (f.__cgseReady) { f.__cgseReady = false; return; }
   e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation(); finalize(f); }, true);
 /* ---------- product page: size buttons (they drive the store's own size field) and one clear button ---------- */
 function sizeSel(){ var f = ourForm(); return f && f.querySelector("select.product-option"); }
