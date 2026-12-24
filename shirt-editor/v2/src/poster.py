@@ -13,10 +13,15 @@ def html(h):
     i=h.index('<section data-s="1">'); j=h.index('<section data-s="5"')
     add=re.search(r'<button type="button" class="sx-add" id="seUp">.*?</button>',h,re.S)[0]; act=re.search(r'<div class="sx-act" id="sxAct".*?</div>',h,re.S)[0]; tip=re.search(r'<div class="sx-fit" id="sxTip".*?</div>',h,re.S)[0]
     help_='<p class="sx-hint">צריכים עזרה? <a class="se-walink" href="#" target="_blank" rel="noopener">כתבו לנו בוואטסאפ</a></p>'
-    mid=f'''<section data-s="1"><div class="sx-q"><h2>התמונות שלכם</h2><p id="seSlotMeta" role="status"></p></div>{add}<input type="file" id="seFiles" accept="image/*" multiple hidden><input type="file" id="seOne" accept="image/*" hidden><div class="sx-tiles" id="seSlots"></div>{act}{tip}{help_}</section>
+    add2=add.replace('id="seUp"','id="seUp2"').replace('id="sxUpT"','id="sxUpT2"')
+    act=act.replace('התאמה','הזזה')
+    mid=f'''<section data-s="1"><input type="file" id="seFiles" accept="image/*" multiple hidden><input type="file" id="seOne" accept="image/*" hidden>
+<div class="sx-c" id="sxC1"><div class="sx-ch"><div><h2 id="sxH1"></h2><p id="sxT1"></p></div><button type="button" class="sx-th" id="sxMain" aria-label="הזזת התמונה הראשית" hidden></button></div>{add}<div class="sx-two" id="sxMainB" hidden><button type="button" id="sxMv">הזזה וזום</button><button type="button" id="sxRp">החלפת תמונה</button></div></div>
+<div class="sx-c" id="sxC2"><div class="sx-ch"><div><h2 id="sxH2"></h2><p id="seSlotMeta" role="status"></p></div></div>{add2}<div class="sx-tiles" id="seSlots"></div>{act}</div>{help_}</section>
 <section data-s="2" hidden><label class="sx-f"><span>שם הסרט<em id="seCTitle"></em></span><input type="text" id="seTitle" maxlength="22" autocomplete="off" enterkeyhint="done"></label><div class="sx-chips" id="seChips"></div>
 <div class="sx-fl">פונט לכותרת</div><div class="sx-chips sx-fonts" id="sxFonts" role="group" aria-label="פונט לכותרת"></div>
-<label class="sx-f"><span>תקציר<em id="seCName"></em></span><textarea id="seName" maxlength="500" rows="4"></textarea></label><button type="button" class="sx-lnk" id="sxSug">הצעה אחרת לתקציר</button></section>
+<label class="sx-f"><span>תקציר<em id="seCName"></em></span><textarea id="seName" maxlength="500" rows="3" placeholder="כתבו כאן כמה מילים על הסיפור שלכם: איך הכרתם, מה אתם אוהבים לעשות יחד…"></textarea></label><button type="button" class="sx-lnk" id="sxBack" hidden>החזרת הטקסט שכתבתי</button>
+<div class="sx-fl">אין רעיון? לחצו על הצעה, ואפשר לשנות אותה</div><div class="sx-sug" id="sxSug"></div></section>
 '''
     h=h[:i]+mid+h[j:]
     h=r(h,'<div class="sx-shirt" aria-hidden="true"><img id="sxS0" alt=""><i></i><i></i><i></i><i></i><i></i><i></i></div>','<div class="sx-shirt" aria-hidden="true"><canvas id="sxS0" width="400" height="566"></canvas></div>')
@@ -36,11 +41,17 @@ def css(s):
 .sx-shirt{width:122px;aspect-ratio:auto;margin:-24px 4px 0 6px;box-shadow:0 8px 18px -6px rgba(0,0,0,.45)}.sx-shirt canvas{display:block;width:100%;height:auto}
 .sx-card:has(.sx-start:not([hidden])){margin-top:24px}
 form[action*="/cart/add"] .btn-buy{display:none!important}
-.sx-tiles.p5{direction:rtl;grid-template-columns:1.92fr 1fr 1fr;gap:8px;width:min(100%,370px)}.sx-tiles.p5 .se-slot:first-child{grid-row:1/3}
-.se-slot em{position:absolute;left:0;right:0;bottom:10px;font:500 13.5px Heebo,Arial,sans-serif;color:var(--mu);text-align:center}.se-slot.has em{left:auto;right:6px;top:6px;bottom:auto;background:rgba(20,20,19,.72);color:#fff;border-radius:11px;padding:3px 9px;font-size:12.5px}
+.sx-c{border:1.5px solid var(--ln);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;background:#fff}.sx-c.now{border-color:var(--gl);background:#fdf9ee}.sx-c.later{opacity:.55}
+.sx-ch{display:flex;align-items:center;justify-content:space-between;gap:12px}#cgse .sx-c h2{font-size:19px;font-weight:700;line-height:1.25;margin:0}#cgse .sx-c.later h2{font-size:17px}#cgse .sx-c p{font-size:15px;color:var(--mu);margin:3px 0 0}
+.sx-c.now .sx-add{background:var(--ink);border-color:var(--ink);color:#fff}
+.sx-th{width:58px;height:73px;flex:none;border:0;border-radius:9px;overflow:hidden;padding:0;background:#1b1b1a}.sx-th canvas{display:block;width:100%;height:100%}
+.sx-two{display:flex;gap:8px}.sx-two button{flex:1;height:44px;border:1px solid var(--bd);border-radius:22px;background:#fff;color:var(--ink);font-size:15px;font-weight:600;padding:0}
+.sx-tiles.p4{direction:rtl;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:0}.sx-tiles .se-slot canvas{filter:none}
+.sx-sug{display:flex;flex-direction:column;gap:8px}.sx-sug button{border:1px solid var(--bd);border-radius:14px;background:#fff;color:var(--ink);padding:11px 14px;font-size:15px;font-weight:400;line-height:1.45;text-align:right}.sx-sug button.on{border-color:var(--gl);background:var(--gf)}
+#cgse #seTitle{text-align:right;direction:rtl}#cgse textarea{text-align:right;direction:rtl}#cgse textarea::placeholder{color:#8d887b;opacity:1}
 #cgse #seChips,#cgse #sxFonts{direction:rtl}.sx-fl{font-size:14px;font-weight:500;color:var(--mu);margin-bottom:-7px}.sx-fonts button{height:52px!important;font-size:22px!important;font-weight:400;border-radius:14px!important;line-height:1!important}
 #cgse textarea{display:block;width:100%;border:1px solid var(--bd);border-radius:12px;padding:11px 14px;margin:0;font:400 16px/1.5 Heebo,Arial,sans-serif;background:#fff;color:var(--ink);resize:none;box-shadow:none}#cgse textarea:focus{border-color:var(--gl);outline:2px solid rgba(185,148,74,.35);outline-offset:0}
-.sx-lnk#sxSug{align-self:flex-start}
+.sx-lnk#sxBack{align-self:flex-start}
 .sx-view .vi>div.sx-tee{overflow:visible}
 '''
     return s
@@ -52,7 +63,8 @@ def b(s):
     s=cutr(s,'var offA','var raf = 0','''function onFabric(target, w, wall){ var h = Math.round(w * DH / DW); if (target.width !== w || target.height !== h) { target.width = w; target.height = h; } var x = target.getContext("2d"); drawDesign(x, w / DW, {});
   if (wall) { [[0, 0, 0, h * .03, .5], [0, 0, w * .035, 0, .42]].forEach(function(a){ var g = x.createLinearGradient(a[0], a[1], a[2], a[3]); g.addColorStop(0, "rgba(0,0,0," + a[4] + ")"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); }); } }
 ''')
-    s=r(s,'onFabric(cvM, RW, shMod, false); else onFabric(cv, RW, shFlat, step < 5);','onFabric(cvM, RW, true); else onFabric(cv, RW, false);')
+    s=r(s,'onFabric(cvM, RW, shMod, false); else onFabric(cv, RW, shFlat, step < 5);','onFabric(cvM, RW, true); else { onFabric(cv, RW, false); if (step === 1) guide(cv.getContext("2d"), RW / DW); }')
+    s=r(s,'stage.addEventListener("click", function(){ openView(); });','stage.addEventListener("click", function(){ if (step === 1 && haveN() < 5) gallery(st.photos[0] ? 1 : 0); else openView(); });')
     s=cutr(s,'/* tee photo with the print','/* ---------- where the shirt sits','''/* the framed poster as one picture (cart, product page) */
 function shirtPic(W){ if (!artReady) return null; var c = document.createElement("canvas"); onFabric(c, W, false); return c; }
 /* the product page: a sample poster that fills up, photo after photo */
@@ -63,8 +75,8 @@ function demoDraw(){ var c = $("sxS0"); drawDesign(c.getContext("2d"), c.width /
 var MB = { w: 1000, x: 501, t: 172, b: 876 };
 ''')
     s=cutr(s,'var AREA = {','function layout(',''' /* part of the poster to show in each step, in poster coordinates */
-function area(){ if (step === 2) { var t = synTop(); return [30, t - 390, DW - 60, SYN.bottom - t + 480]; } return [-30, -30, DW + 60, DH + 60]; }
-var MAXH = [0, .5, .4, .7];
+function area(){ if (step === 2) { var t = synTop(); return [30, t - 390, DW - 60, SYN.bottom - t + 400]; } return [-30, -30, DW + 60, DH + 60]; }
+var MAXH = [0, .5, .34, .7];
 ''')
     s=cutr(s,'  W = stage.clientWidth; var h = wide','  tee.style.transform =','''  W = stage.clientWidth; var h = wide ? stage.clientHeight : parseFloat(stage.style.height), a = area(), k = 660 / DW, s = Math.min(W * .95 / (a[2] * k), h * .95 / (a[3] * k)), x = W / 2 - (a[0] + a[2] / 2) * k * s, y = h / 2 - (a[1] + a[3] / 2) * k * s;
 ''')
@@ -72,31 +84,39 @@ var MAXH = [0, .5, .4, .7];
     s=r(s,'onFabric(n.querySelector("canvas"), 1500, m ? shMod : shFlat, false)','onFabric(n.querySelector("canvas"), 1500, m)')
     s=r(s,'function haveN(){','/* place 0 is the main photo, places 1 to 4 are the moments; grp = which of them the phone gallery was opened for */\nvar grp = 0;\nfunction gallery(g){ grp = g; $("seFiles").multiple = g === 1; $("seFiles").click(); }\nfunction fourN(){ var n = 0; for (var i = 1; i < 5; i++) if (st.photos[i]) n++; return n; }\nfunction haveN(){')
     s=cutr(s,'function lacks(s){','function msg(','function lacks(s){ return s === 1 ? 5 - haveN() : s === 2 ? (!st.title.trim() ? 1 : !st.name.trim() ? 2 : synLines(st.name) > SYN.maxLines ? 3 : 0) : 0; }\n')
-    s=cutr(s,'  $("sxUpT").textContent = have ?','  document.querySelectorAll("#seChips button")','''  var main = !!st.photos[0], m4 = fourN();
-  $("sxUpT").textContent = !main ? "בחירת התמונה הראשית" : m4 ? "הוספת עוד " + (4 - m4 === 1 ? "תמונה אחת" : (4 - m4) + " תמונות") : "בחירת 4 תמונות של רגעים"; $("seUp").hidden = have === 5;
-  $("seSlotMeta").textContent = have === 5 ? "לוחצים על תמונה כדי להחליף, למחוק או להזיז" : !main ? "תמונה ראשית אחת, עדיף לאורך, ועוד 4 רגעים יפים" : "עכשיו 4 תמונות קטנות. אפשר לבחור את כולן ביחד";
-  $("sxTip").hidden = !(have === 5 && pick < 0); $("sxAct").hidden = pick < 0; ["prev", "next"].forEach(function(a){ $("sxAct").querySelector("[data-a=" + a + "]").hidden = pick === 0; }); if (pick > 0) { $("sxAct").querySelector("[data-a=prev]").disabled = pick === 4; $("sxAct").querySelector("[data-a=next]").disabled = pick === 1; }
+    s=cutr(s,'  $("sxUpT").textContent = have ?','  document.querySelectorAll("#seChips button")','''  var main = !!st.photos[0], m4 = fourN(), all4 = m4 === 4;
+  $("sxC1").className = "sx-c" + (main ? "" : " now"); $("sxC2").className = "sx-c" + (!main ? " later" : all4 ? "" : " now");
+  $("sxH1").textContent = main ? "✓ התמונה הראשית" : "קודם בוחרים תמונה ראשית"; $("sxT1").textContent = main ? "" : "התמונה הגדולה של הפוסטר. הכי טוב תמונה לאורך, עם שניכם"; $("sxT1").hidden = main;
+  $("sxUpT").textContent = "בחירת תמונה מהטלפון"; $("seUp").hidden = main; $("sxMain").hidden = $("sxMainB").hidden = !main;
+  $("sxH2").textContent = !main ? "אחר כך 4 תמונות קטנות" : all4 ? "✓ 4 התמונות הקטנות" : "עכשיו בוחרים 4 תמונות קטנות";
+  $("seSlotMeta").textContent = !main ? "לשורה שבתחתית הפוסטר" : all4 ? "לחיצה על תמונה: החלפה, הזזה או שינוי סדר" : m4 ? "נשארו עוד " + (m4 === 3 ? "תמונה אחת" : (4 - m4) + " תמונות") : "לשורה שבתחתית הפוסטר. אפשר לסמן את כולן ביחד";
+  $("sxUpT2").textContent = m4 ? "הוספת עוד " + (m4 === 3 ? "תמונה אחת" : (4 - m4) + " תמונות") : "בחירת 4 תמונות מהטלפון"; $("seUp2").hidden = !main || all4; $("seSlots").hidden = !m4;
+  $("sxAct").hidden = pick < 1; if (pick > 0) { $("sxAct").querySelector("[data-a=prev]").disabled = pick === 4; $("sxAct").querySelector("[data-a=next]").disabled = pick === 1; }
 ''')
-    s=cutr(s,'  document.querySelector("#cgse .sx-date")','function goStep(','  Array.prototype.forEach.call($("sxFonts").children, function(b, i){ b.classList.toggle("on", i === st.font); b.setAttribute("aria-pressed", String(i === st.font)); }); }\n')
+    s=cutr(s,'  document.querySelector("#cgse .sx-date")','function goStep(','  Array.prototype.forEach.call($("sxFonts").children, function(b, i){ b.classList.toggle("on", i === st.font); b.setAttribute("aria-pressed", String(i === st.font)); }); Array.prototype.forEach.call($("sxSug").children, function(b, i){ b.classList.toggle("on", SYNS[i] === st.name); }); }\n')
     s=r(s,'if (step === 5) fromEnd = true; pick = -1;','if (step === 5) fromEnd = true; pick = -1;')
     s=r(s,'sz ? "מידה " + sz + " ·" : ""','"גודל A4, מגיע במסגרת שחורה"'); s=r(s,'if (step === 2) renderSlots();','if (step === 1) renderSlots();')
     s=r(s,' moreOffer(); schedulePrep(); }',' moreOffer(); }')
-    s=cutr(s,'  if (m) { msg(step === 2','  if (document.activeElement','  if (m) { msg(step === 1 ? (!st.photos[0] ? "חסרה התמונה הראשית" : m === 1 ? "חסרה עוד תמונה אחת כדי להמשיך" : "חסרות עוד " + m + " תמונות כדי להמשיך") : m === 1 ? "כתבו שם לסרט או בחרו אחד מההצעות" : m === 2 ? "כתבו תקציר קצר" : "התקציר ארוך מדי לפוסטר, קצרו קצת"); return; }\n')
+    s=cutr(s,'  if (m) { msg(step === 2','  if (document.activeElement','  if (m) { msg(step === 1 ? (!st.photos[0] ? "חסרה התמונה הראשית" : m === 1 ? "חסרה עוד תמונה אחת כדי להמשיך" : "חסרות עוד " + m + " תמונות כדי להמשיך") : m === 1 ? "כתבו שם לסרט או בחרו אחד מההצעות" : m === 2 ? "כתבו תקציר קצר, או בחרו אחת מההצעות" : "התקציר ארוך מדי לפוסטר, קצרו קצת"); return; }\n')
     i=s.index('function clean(v)'); j=s.index('/* ---------- photos ---------- */')
     s=s[:i]+'''function bind(id, key, cid){ var el = $(id); el.value = st[key]; var cnt = function(){ $(cid).textContent = el.value.length + "/" + el.maxLength; };
   el.addEventListener("input", function(){ st[key] = el.value; cnt(); msg(key === "name" && synLines(st.name) > SYN.maxLines ? "התקציר ארוך מדי לפוסטר, קצרו קצת" : ""); persist(); saveDraft(); refresh(); layout(); render(); }); cnt(); }
 TITLES.forEach(function(t){ var b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = function(){ $("seTitle").value = t; $("seTitle").dispatchEvent(new Event("input")); }; $("seChips").appendChild(b); });
 FONTS.forEach(function(f, i){ var b = document.createElement("button"); b.type = "button"; b.style.setProperty("font-family", "'" + f[1] + "', Heebo, sans-serif", "important"); b.style.setProperty("font-weight", f[2], "important"); b.textContent = f[0]; b.onclick = function(){ st.font = i; persist(); saveDraft(); refresh(); render(); }; $("sxFonts").appendChild(b); });
 bind("seTitle", "title", "seCTitle"); bind("seName", "name", "seCName");
-$("sxSug").onclick = function(){ $("seName").value = SYNS[(SYNS.indexOf(st.name) + 1) % SYNS.length]; $("seName").dispatchEvent(new Event("input")); };
+var mine = ""; function setSyn(t){ $("seName").value = t; $("seName").dispatchEvent(new Event("input")); }
+SYNS.forEach(function(t){ var b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = function(){ var v = st.name.trim(); if (v && SYNS.indexOf(v) < 0) mine = st.name; setSyn(t); $("sxBack").hidden = !mine; }; $("sxSug").appendChild(b); });
+$("sxBack").onclick = function(){ setSyn(mine); mine = ""; this.hidden = true; };
 '''+s[j:]
     s=r(s,'if (!list.length) return;','if (!list.length) return; var g0 = grp, q = g0 ? [1, 5] : [0, 1]; if (!g0) list = list.slice(0, 1);')
     s=r(s,'for (var i = 0; i < st.count; i++) if (!st.photos[i]) { at = i; break; }','for (var i = q[0]; i < q[1]; i++) if (!st.photos[i]) { at = i; break; }')
     s=cutr(s,'    if (haveN() === st.count) { var n = 0;',' if ($("seCrop").hidden) fadeMsg();','    if (!g0) { if (st.photos[0] && !st.photos[0].seen) openCrop(0); } else if (fourN() === 4) { var n = 1; while (n < 4 && st.photos[n].seen) n++; if (!st.photos[n].seen) openCrop(n, true); }')
     s=r(s,'if (haveN() < st.count) $("seFiles").click(); return; } pick = pick === i ? -1 : i;','gallery(i ? 1 : 0); return; } pick = pick === i ? -1 : i;')
-    s=r(s,'$("seUp").onclick = function(){ $("seFiles").click(); };','$("seUp").onclick = function(){ gallery(st.photos[0] ? 1 : 0); };')
-    s=r(s,'box.classList.toggle("c2", st.count === 4);','box.className = "sx-tiles p5";')
-    s=r(s,'  for (var i = 0; i < st.count; i++) (function(i){','  for (var i = 0; i < 5; i++) (function(i){'); s=r(s,'n.textContent = i + 1; b.appendChild(n);','n.textContent = i; if (i) b.appendChild(n); else { var e0 = document.createElement("em"); e0.textContent = "ראשית"; b.appendChild(e0); }')
+    s=r(s,'$("seUp").onclick = function(){ $("seFiles").click(); };','$("seUp").onclick = function(){ gallery(0); }; $("seUp2").onclick = function(){ gallery(1); }; $("sxMain").onclick = $("sxMv").onclick = function(){ openCrop(0); }; $("sxRp").onclick = function(){ oneT = 0; $("seOne").click(); };')
+    s=r(s,'$("sxUpT").textContent = "מעבדים','$(g0 ? "sxUpT2" : "sxUpT").textContent = "מעבדים')
+    s=r(s,'if (i < 0 || j < 0 || i === j) return; swap(i, j);','if (i < 0 || j < 0 || i === j) return; swap(i + 1, j + 1);')
+    s=r(s,'box.classList.toggle("c2", st.count === 4);','box.className = "sx-tiles p4"; $("sxMain").innerHTML = ""; if (st.photos[0]) $("sxMain").appendChild(thumb(st.photos[0], cs[0]));')
+    s=r(s,'  for (var i = 0; i < st.count; i++) (function(i){','  for (var i = 1; i < 5; i++) (function(i){'); s=r(s,'n.textContent = i + 1; b.appendChild(n);','n.textContent = i; if (i) b.appendChild(n); else { var e0 = document.createElement("em"); e0.textContent = "ראשית"; b.appendChild(e0); }')
     s=r(s,'"תמונה " + (i + 1) + (low','(i ? "תמונה " + i : "התמונה הראשית") + (low'); s=r(s,'"הוספת תמונה " + (i + 1)','(i ? "הוספת תמונה " + i : "הוספת תמונה ראשית")')
     s=r(s,'else b.appendChild(document.createTextNode("+"));','else { b.appendChild(document.createTextNode("+")); if (!i) { var e1 = document.createElement("em"); e1.textContent = "תמונה ראשית"; b.appendChild(e1); } }')
     s=cutr(s,'  document.querySelectorAll("#cgse [data-count]")','  if (isOpen()) { var id','')
@@ -107,9 +127,13 @@ $("sxSug").onclick = function(){ $("seName").value = SYNS[(SYNS.indexOf(st.name)
     return s
 def crop(s):
     s=r(s,'"תמונה " + (i + 1) + " מתוך " + st.count','"תמונה " + i + " מתוך 4"'); s=r(s,'.disabled = i === 0;','.disabled = i === 1;'); s=r(s,'i === st.count - 1 ? "סיום"','i === 4 ? "סיום"')
-    s=r(s,'if (cur > 0)','if (cur > 1)'); s=r(s,'if (cur < st.count - 1)','if (cur < 4)'); s=r(s,'openCrop(0, true); };','openCrop(1, true); };')
-    s=r(s,'  cctx.strokeStyle = "#fff";','''  /* the main photo: the dark parts and the text of the poster lie on it, so they are shown while fitting */
-  if (cur === 0 && ART.ov) { cctx.save(); cctx.beginPath(); cctx.rect(FR.x, FR.y, FR.w, FR.h); cctx.clip(); cctx.globalAlpha = .8; cctx.drawImage(ART.ov, FR.x, FR.y, FR.w, FR.w * DH / DW); cctx.globalAlpha = 1; cctx.fillStyle = "#2b2b2a"; for (var q = 1; q < 5; q++) { var z = CELLS[q], f = FR.w / DW; cctx.fillRect(FR.x + z.x * f, FR.y + z.y * f, z.w * f, z.h * f); } cctx.restore(); }
+    s=r(s,': "התאמה למסגרת";',': i ? "הזזה וזום" : "הפנים שלכם צריכות להיות מעל הקו"; document.querySelector("#seCrop .s").textContent = i ? "מה שבתוך המסגרת יודפס. גוררים כדי להזיז" : "גוררים את התמונה למעלה או למטה, כדי שהטקסט לא יסתיר";')
+    s=r(s,'M = .13;','M = i ? .13 : .04;')
+    s=r(s,'$("sxFit").onclick = function(){ openCrop(0, true); };','')
+    s=r(s,'if (cur > 0)','if (cur > 1)'); s=r(s,'if (cur < st.count - 1)','if (cur < 4)'); pass
+    s=r(s,'  cctx.strokeStyle = "#fff";','''  /* the main photo: the poster's own text lies on it while it is being placed, with a line that faces should stay above */
+  if (cur === 0) { var f = FR.w / DW, ty = FR.y + titleTop() * f; cctx.save(); cctx.beginPath(); cctx.rect(FR.x, FR.y, FR.w, FR.h); cctx.clip(); fade(cctx, y + p.h * s, FR.y + FR.h, FR.x, FR.w, f); cctx.translate(FR.x, FR.y); drawDesign(cctx, f, { over: true }); cctx.restore();
+    cctx.save(); cctx.strokeStyle = "#f3cf6f"; cctx.lineWidth = Math.max(2, W / 260); cctx.setLineDash([W / 45, W / 70]); cctx.beginPath(); cctx.moveTo(FR.x, ty); cctx.lineTo(FR.x + FR.w, ty); cctx.stroke(); cctx.restore(); }
   cctx.strokeStyle = "#fff";'''); return s
 # ---------- order
 def c(s):
@@ -119,7 +143,7 @@ def c(s):
     s=r(s,'$("sxS1").textContent = "אפשר לשנות גם אחר כך"; ',''); s=r(s,'if (!quiet) schedulePrep(); ','')
     s=r(s,'return !!(st.name || st.date || st.photos.some(Boolean));','return st.photos.some(Boolean);')
     s=cutr(s,'  offer(); $("sxPair").hidden','}); }\n','  $("sxPair").hidden = $("sxOffer").hidden = true; ')
-    s=r(s,'fill({ title: OTHER[st.title] || st.title, name: "", date: d, d1: st.d1, d2: st.d2, count: st.count });','fill({ title: TITLES[0], name: SYNS[0], font: 0 });')
+    s=r(s,'fill({ title: OTHER[st.title] || st.title, name: "", date: d, d1: st.d1, d2: st.d2, count: st.count });','fill({ title: TITLES[0], name: "", font: 0 });')
     s=r(s,'$("sxS0").src = IMGS.start0; $("sxP0").src = IMGS.pair; card.style.setProperty("--full", "url(" + IMGS.start + ")");','assets();')
     # upload: the names, numbers and files the poster studio and the print page already use
     s=cutr(s,'function newId(){','function showErr','''function rnd(n){ return Array.from(crypto.getRandomValues(new Uint8Array(n)), function(b){ return "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".charAt(b % 32); }).join(""); }
@@ -145,7 +169,7 @@ function newId(){ return "CGC-POS" + rnd(6) + "-" + rnd(4); }
     s=r(s,'function fill(r){ ','function fill(r){ if (FONTS[r.font]) st.font = r.font; ')
     s=r(s,'[["seTitle", "title"], ["seName", "name"], ["seDate", "date"], ["seD1", "d1"], ["seD2", "d2"]]','[["seTitle", "title"], ["seName", "name"]]')
     s=cutr(s,'var p = it.properties, d = /^','      msg("הטקסטים חזרו.','var p = it.properties; fill({ title: p["שם הסרט"], name: p["תקציר"], font: FONTS.findIndex(function(f){ return f[0] === p["_פונט"]; }) }); openEd(1);\n')
-    s=s.replace('"draft"','"draft-poster"')
+    s=s.replace('"draft"','"draft-poster2"')
     s=r(s,'$("sxS1").textContent = "✓ החולצה הראשונה בעגלה. עכשיו מעצבים את השנייה"; ','')
     s=cutr(s,'if (document.fonts && document.fonts.load)','window.CGSE_API','if (document.fonts && document.fonts.load) (window.CGSE_FL || Promise.resolve()).then(function(){ return Promise.all(FONTS.map(function(f){ return document.fonts.load(f[2] + " 40px \'" + f[1] + "\'", "אבג").catch(function(){}); }).concat([document.fonts.load("400 20px Heebo", "אבג"), document.fonts.load("700 20px Heebo", "אבג")])); }).then(function(){ render(); drawMini(); if (demoP) demoDraw(); layout(); }, render);\n')
     s=r(s,'renderSlots(); goStep(1); refreshWa();','renderSlots(); goStep(1); refreshWa(); if (artReady) demo();')
