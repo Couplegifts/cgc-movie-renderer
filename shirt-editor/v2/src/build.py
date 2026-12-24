@@ -40,5 +40,5 @@ pre='''/* Couple shirt editor v2 (step by step). Source: shirt-editor/v2 in the 
 var s = document.createElement("style"); s.textContent = %s; document.head.appendChild(s); document.currentScript.insertAdjacentHTML("beforebegin", %s); })();
 '''%(json.dumps(V),json.dumps(css,ensure_ascii=False),json.dumps(h,ensure_ascii=False))
 if HOOD:
-    import hood; css2=hood.css(css); pre=pre.replace(json.dumps(css,ensure_ascii=False),json.dumps(css2,ensure_ascii=False)); pre,a,b2,c2=[hood.words(x) for x in (pre,a,b2,c2)]; b2=hood.geo(b2); c2=hood.keys(c2)
+    import hood; css2=hood.css(css); pre=pre.replace(json.dumps(css,ensure_ascii=False),json.dumps(css2,ensure_ascii=False)); pre,a,b2,c2=[hood.words(x) for x in (pre,a,b2,c2)]; b2=hood.geo(b2); c2=hood.keys(c2); a=hood.base(a)
 open('cgse-hood.js' if HOOD else 'cgse.js','w').write(pre+a+b2+c2); print(len(pre+a+b2+c2))

@@ -22,3 +22,5 @@ def geo(s):
     return s
 def keys(s):
     assert s.count('"draft"')>=3; return s.replace('"draft"','"draft-hood"')
+def base(s):
+    assert '"cgse-v1"' in s; return s.replace('"cgse-v1"','"cgse-hood-v1"')
