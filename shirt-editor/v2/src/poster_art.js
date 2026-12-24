@@ -48,7 +48,7 @@ function drawDesign(c, k, opt, S){ S = S || st; if (!opt.over) { c.save(); c.set
   if (blank) { c.save(); c.fillStyle = "rgba(255,255,255,.3)"; [1150, 1210, 620].forEach(function(w, i){ c.fillRect((SYN.right - w) * k, (top + 12 + i * SYN.line) * k, w * k, 17 * k); }); c.restore(); }
   if (opt.mark) { c.save(); c.translate(DW / 2 * k, DH / 2 * k); c.rotate(-Math.PI / 6); c.font = "700 " + 46 * k + "px " + FB; c.textAlign = "center"; c.fillStyle = "rgba(255,255,255,.22)"; for (var y = -1500; y <= 1500; y += 230) for (var x = -1400; x <= 1400; x += 700) c.fillText("תצוגה מקדימה · Couple Gift Collection", (x + ((y / 230) % 2 ? 350 : 0)) * k, y * k); c.restore(); } }
 /* the empty main place: a real sample photo (Unsplash License), so it is clear what goes there */
-function samplePhoto(i){ return { src: i, w: i.width, h: i.height, ow: 9999, oh: 9999, z: 1, cx: i.width / 2, cy: i.height * .668, free: true }; }
+function samplePhoto(i){ return { src: i, w: i.width, h: i.height, ow: 9999, oh: 9999, z: 1, cx: i.width / 2, cy: i.height * .643, free: true }; }
 function sample(c, k){ if (ART.couple) cell1(c, samplePhoto(ART.couple), CELLS[0], k); else { c.fillStyle = "#1c1a18"; c.fillRect(0, 0, DW * k, PHOTO_H * k); } }
 function rr(c, x, y, w, h, q){ c.beginPath(); c.moveTo(x + q, y); c.arcTo(x + w, y, x + w, y + h, q); c.arcTo(x + w, y + h, x, y + h, q); c.arcTo(x, y + h, x, y, q); c.arcTo(x, y, x + w, y, q); c.closePath(); }
 /* while choosing photos: a real button on the part of the poster that is filled now */
