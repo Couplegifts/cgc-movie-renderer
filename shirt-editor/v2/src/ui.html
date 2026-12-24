@@ -21,8 +21,8 @@
       <button type="button" class="sx-add" id="seUp">{P}<span id="sxUpT"></span></button>
       <input type="file" id="seFiles" accept="image/*" multiple hidden><input type="file" id="seOne" accept="image/*" hidden>
       <div class="sx-tiles" id="seSlots"></div>
-      <div class="sx-act" id="sxAct" hidden><button type="button" data-a="crop">{C}חיתוך</button><button type="button" data-a="rep">{S}החלפה</button><button type="button" data-a="del">{D}מחיקה</button><button type="button" data-a="prev">{R}אחורה</button><button type="button" data-a="next">{L}קדימה</button></div>
-      <p class="sx-hint" id="sxTip" hidden>רוצים לחתוך, להחליף או להזיז? לוחצים על התמונה</p>
+      <div class="sx-act" id="sxAct" hidden><button type="button" data-a="crop">{C}התאמה</button><button type="button" data-a="rep">{S}החלפה</button><button type="button" data-a="del">{D}מחיקה</button><button type="button" data-a="next">{R}ימינה</button><button type="button" data-a="prev">{L}שמאלה</button></div>
+      <div class="sx-fit" id="sxTip" hidden><div class="sx-tog" role="group" aria-label="איך התמונות יושבות במסגרת"><button type="button" id="sxFillAll">ממלאות את המסגרת</button><button type="button" id="sxWholeAll">שלמות, בלי חיתוך</button></div><button type="button" class="sx-add" id="sxFit">{C}מעבר והתאמה של כל התמונות</button></div>
       <p class="sx-hint">צריכים עזרה? <a class="se-walink" href="#" target="_blank" rel="noopener">כתבו לנו בוואטסאפ</a></p></section>
     <section data-s="3" hidden><div class="sx-q"><h2>מה יהיה כתוב למעלה?</h2><p>בוחרים כותרת מוכנה או כותבים משלכם</p></div>
       <div class="sx-chips" id="seChips" dir="ltr"><button type="button">GIRLFRIEND</button><button type="button">BOYFRIEND</button><button type="button">WIFE</button><button type="button">HUSBAND</button><button type="button">I LOVE YOU</button></div>
@@ -42,8 +42,8 @@
     <div class="sx-btns"><button type="button" class="sx-back" id="sePrev">חזרה</button><button type="button" class="sx-next" id="seNext"></button><button type="button" class="sx-next" id="seAdd" hidden></button></div></div>
 </div>
 <div class="sx-modal" id="seCrop" hidden role="dialog" aria-modal="true" aria-labelledby="seCropT">
-  <div class="t" id="seCropT"></div><canvas id="seCropCv"></canvas><div class="w" id="seCropW" role="status"></div>
+  <div class="h"><button type="button" id="sxEnd">סיום</button><div class="t" id="seCropT"></div></div><div class="s">מה שבתוך המסגרת יודפס. גוררים כדי להזיז</div><canvas id="seCropCv"></canvas><div class="w" id="seCropW" role="status"></div>
   <label class="z">זום<input type="range" id="seZoom" min="1" max="4" step="0.01" value="1"></label>
-  <button type="button" class="b" id="seDone">סיום</button>
+  <div class="sx-tog dk" role="group" aria-label="התאמה למסגרת"><button type="button" id="sxFillOne">ממלאת את המסגרת</button><button type="button" id="sxWholeOne">התמונה השלמה</button></div><button type="button" class="b" id="seDone">סיום</button><div class="n" id="sxWalk"><button type="button" class="g" id="sxPrevP">הקודמת</button><button type="button" class="b" id="sxNextP"></button></div>
 </div>
 <div class="sx-modal" id="seBusy" hidden role="alertdialog" aria-live="polite"><div class="sx-spin"></div><div class="t">שומרים את העיצוב שלכם</div><div class="s" id="seBusyS"></div></div>

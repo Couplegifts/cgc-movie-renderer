@@ -22,14 +22,11 @@ i=a.index('} else if (opt.preview) {'); j=a.index('c.textBaseline = "alphabetic"
 a=a[:i]+'} else if (opt.preview) { c.fillStyle = "#232323"; c.fillRect(cell.x * k, cell.y * k, cell.w * k, cell.h * k); c.strokeStyle = "#8a8a8a"; c.lineWidth = 3 * k; var X = (cell.x + cell.w / 2) * k, Y = (cell.y + cell.h / 2) * k, r = 16 * k; c.beginPath(); c.moveTo(X - r, Y); c.lineTo(X + r, Y); c.moveTo(X, Y - r); c.lineTo(X, Y + r); c.stroke(); } });'+a[j:]
 i=a.index('  if (opt.preview) { c.fillStyle = "#e8890c"'); a=a[:i]+a[a.index('\n',i)+1:]
 a=rep(a,'var cv = $("seCv"), ctx = cv.getContext("2d");','var cv = $("seCv"), ed = $("cgse"), ctx = document.createElement("canvas").getContext("2d");')
+a=rep(a,'p.cx = Math.min(Math.max(p.cx, hw), p.w - hw); p.cy = Math.min(Math.max(p.cy, hh), p.h - hh); return s; }','p.cx = hw * 2 > p.w ? p.w / 2 : Math.min(Math.max(p.cx, hw), p.w - hw); p.cy = hh * 2 > p.h ? p.h / 2 : Math.min(Math.max(p.cy, hh), p.h - hh); return s; }')
 b2=open('b.js').read(); c2=open('c.js').read()
 lf=cut(b,'function loadFile(f)','function showMsg')
 lf=re.sub(r'    c\.toBlob\(function\(bl\)\{ res\((\{.*?), thumb: .*?\}\); \}, "image/jpeg", 0\.7\); \};',r'    res(\1 }); };',lf); assert 'toBlob' not in lf
-cr=cut(b,'var cur = -1, ccv','function swap(d)')
-cr=rep(cr,'$("seCropT").textContent = "תמונה " + (i + 1) + " מתוך " + st.count; $("seMvP").disabled = i === 0; $("seMvN").disabled = i === st.count - 1;','$("seCropT").textContent = "מזיזים ומגדילים את התמונה";')
-cr=rep(cr,'"התמונה קטנה מדי לזום הזה ועלולה לצאת מטושטשת"','"איכות נמוכה: התמונה עלולה לצאת מטושטשת"')
-cr+='''$("seDone").onclick = function(){ $("seCrop").hidden = true; renderSlots(); render(); };
-document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !$("seCrop").hidden) { e.stopImmediatePropagation(); $("seCrop").hidden = true; renderSlots(); } });'''
+cr=open('crop.js').read()
 b2=rep(rep(b2,'{LOADFILE}',lf),'{CROP}',cr)
 u=cut(c,'var CRC = (function','function finalize(form)')
 i=u.index('var baseSlots = renderSlots;'); u=u[:i]+u[u.index('\n',i)+1:]
