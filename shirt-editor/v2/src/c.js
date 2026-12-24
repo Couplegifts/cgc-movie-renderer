@@ -15,11 +15,29 @@ function openEd(n){ assets(); if (!isOpen()) { ed.classList.add("se-show"); docu
   goStep(n || (complete() ? 5 : haveN() ? firstLack() : 1)); renderSlots(); fitView(); render(); }
 function closeEd(quiet){ if (!isOpen()) return; ed.classList.remove("se-show"); document.documentElement.classList.remove("se-lock"); if (histOn && !quiet) { histOn = false; try { history.back(); } catch (e) {} } if (!quiet) schedulePrep(); drawMini(); }
 /* the phone's back button goes one step back instead of leaving the page */
-window.addEventListener("popstate", function(){ if (!histOn) return; histOn = false; if (!isOpen()) return; if (!$("seCrop").hidden) { closeCrop(); } else if (step > 1) goStep(step - 1); else { closeEd(); return; } histOn = true; try { history.pushState({ cgse: 1 }, ""); } catch (e) {} });
+window.addEventListener("popstate", function(){ if (!histOn) return; histOn = false; if (!isOpen()) return; if (!$("sxView").hidden) closeView(); else if (!$("seCrop").hidden) { closeCrop(); } else if (step > 1) goStep(step - 1); else { closeEd(); return; } histOn = true; try { history.pushState({ cgse: 1 }, ""); } catch (e) {} });
 function started(){ return !!(st.name || st.date || st.photos.some(Boolean)); }
-function drawMini(){ if (mraf) return; mraf = requestAnimationFrame(function(){ mraf = 0; if (isOpen()) return; var done = complete(); $("sxReady").hidden = !done;
-  if (done) { var p = shirtPic(276); if (p) { mini.width = p.width; mini.height = p.height; mini.getContext("2d").drawImage(p, 0, 0); } buyLabel($("seOpen")); } else $("seOpen").textContent = st.photos.some(Boolean) ? "להמשיך לעצב את החולצה" : "להתחיל לעצב את החולצה"; }); }
-$("seOpen").onclick = function(){ if (complete()) addNow(); else openEd(); }; $("sxEdit").onclick = mini.onclick = function(){ openEd(5); }; $("seClose").onclick = function(){ closeEd(); };
+function drawMini(){ if (mraf) return; mraf = requestAnimationFrame(function(){ mraf = 0; if (isOpen()) return; var done = complete(), cta = $("seOpen"), more = eligible(); $("sxReady").hidden = !done; $("sxEdit").hidden = added; $("sxToCart").hidden = !added;
+  $("seCardT").textContent = added ? "✓ החולצה בעגלה" : "העיצוב שלכם מוכן";
+  if (done) { var p = shirtPic(276); if (p) { mini.width = p.width; mini.height = p.height; mini.getContext("2d").drawImage(p, 0, 0); } }
+  if (added) cta.textContent = "לעצב עוד חולצה" + (more ? " ב־" + priceText() : ""); else if (done) buyLabel(cta); else cta.textContent = st.photos.some(Boolean) ? "להמשיך לעצב את החולצה" : more ? "לעצב חולצה שנייה ב־" + priceText() : "להתחיל לעצב את החולצה";
+  offer(); }); }
+/* ---------- a second shirt for less: the discount itself is a Shopify automatic discount, here it is only shown ---------- */
+var added = false, inCart = 0;
+function eligible(){ return !!(CFG.second && inCart % 2 === 1); }
+function esc(t){ return String(t).replace(/</g, "&lt;"); }
+function offer(){ var o = $("sxOffer"), full = priceText(true); o.hidden = !CFG.second || !full || (added && !eligible()); if (o.hidden) return; var low = eligible() ? priceText() : lessText();
+  o.innerHTML = eligible() ? "החולצה השנייה ב־<b>" + esc(low) + "</b> במקום <s>" + esc(full) + "</s>. ההנחה יורדת לבד בעגלה" : "חולצה שנייה ב־<b>" + esc(low) + "</b> במקום <s>" + esc(full) + "</s>"; }
+function lessText(){ var k = inCart; inCart = 1; var t = priceText(); inCart = k; return t; }
+function countCart(){ if (!CFG.second) return Promise.resolve(); return fetch("/cart.js").then(function(r){ return r.json(); }).then(function(c){ inCart = c.items.reduce(function(n, i){ return n + (CFG.variantIds.indexOf(i.variant_id) > -1 ? i.quantity : 0); }, 0); drawMini(); inDrawer(); }).catch(function(){}); }
+function inDrawer(){ var body = document.querySelector("#offcanvas-cart .offcanvas-body"); if (!body) return; var old = body.querySelector(".sx-second"); if (old) old.remove(); if (!eligible()) return;
+  var d = document.createElement("div"); d.className = "sx-second"; d.innerHTML = "<strong>רוצים גם חולצה לבן או לבת הזוג?</strong><span>החולצה השנייה ב־<b>" + esc(priceText()) + "</b> במקום <s>" + esc(priceText(true)) + "</s>, עם תמונות וכיתוב משלה</span><button type='button'>לעצב עוד חולצה</button>";
+  d.querySelector("button").onclick = function(){ var oc = document.getElementById("offcanvas-cart"); if (window.bootstrap && bootstrap.Offcanvas) bootstrap.Offcanvas.getOrCreateInstance(oc).hide(); setTimeout(newShirt, 350); }; body.insertBefore(d, body.firstChild); }
+window.addEventListener("updated.ecomify.cart", countCart);
+/* a clean start for the next shirt: the title turns to the other half of the couple, the date stays */
+var OTHER = { GIRLFRIEND: "BOYFRIEND", BOYFRIEND: "GIRLFRIEND", WIFE: "HUSBAND", HUSBAND: "WIFE" };
+function newShirt(){ if (added || !st.photos.some(Boolean)) { var d = st.date; added = false; fromEnd = false; pick = -1; st.photos = []; fill({ title: OTHER[st.title] || st.title, name: "", date: d, d1: st.d1, d2: st.d2, count: st.count }); persist(); renderSlots(); } openEd(st.photos.some(Boolean) ? undefined : 1); }
+$("seOpen").onclick = function(){ if (added) newShirt(); else if (complete()) addNow(); else openEd(); }; $("sxEdit").onclick = mini.onclick = function(){ openEd(5); }; $("seClose").onclick = function(){ closeEd(); };
 function addNow(){ var f = ourForm(), b = f && f.querySelector("[name=add]"); if (b) b.click(); }
 $("seAdd").onclick = addNow;
 document.addEventListener("keydown", function(e){ if (e.key === "Escape" && isOpen() && $("seCrop").hidden) closeEd(); });
@@ -31,9 +49,9 @@ function dbPut(k, v){ return db().then(function(d){ return new Promise(function(
 function dbGet(k){ return db().then(function(d){ return new Promise(function(res){ var q = d.transaction("d").objectStore("d").get(k); q.onsuccess = function(){ res(q.result); }; q.onerror = function(){ res(null); }; }); }).catch(function(){ return null; }); }
 function keep(id){ try { var pic = shirtPic(560); if (pic) localStorage.setItem("cgse-prev-" + id, pic.toDataURL("image/jpeg", .8)); } catch (e) { console.warn("[cgse] picture", e); }
   var s = { title: st.title, name: st.name, date: st.date, d1: st.d1, d2: st.d2, count: st.count, at: Date.now() };
-  return Promise.all(st.photos.slice(0, st.count).map(function(q){ return q ? toBlob(q.src, "image/jpeg", .92).then(function(b){ return { b: b, w: q.w, h: q.h, ow: q.ow, oh: q.oh, z: q.z, cx: q.cx, cy: q.cy, whole: !!q.whole }; }) : null; })).then(function(ph){ s.photos = ph; return dbPut(id, s); }).catch(function(e){ console.warn("[cgse] keep", e); }); }
+  return Promise.all(st.photos.slice(0, st.count).map(function(q){ return q ? toBlob(q.src, "image/jpeg", .92).then(function(b){ return { b: b, w: q.w, h: q.h, ow: q.ow, oh: q.oh, z: q.z, cx: q.cx, cy: q.cy }; }) : null; })).then(function(ph){ s.photos = ph; return dbPut(id, s); }).catch(function(e){ console.warn("[cgse] keep", e); }); }
 function fill(r){ st.count = LAYOUTS[r.count] ? r.count : st.count; [["seTitle", "title"], ["seName", "name"], ["seDate", "date"], ["seD1", "d1"], ["seD2", "d2"]].forEach(function(f){ var el = $(f[0]); el.value = r[f[1]] || ""; el.dispatchEvent(new Event("input")); }); }
-function restore(r){ return Promise.all((r.photos || []).map(function(q){ if (!q) return null; return new Promise(function(res){ var u = URL.createObjectURL(q.b), im = new Image(); im.onload = function(){ var c = document.createElement("canvas"); c.width = q.w; c.height = q.h; c.getContext("2d").drawImage(im, 0, 0, q.w, q.h); URL.revokeObjectURL(u); res({ src: c, w: q.w, h: q.h, ow: q.ow, oh: q.oh, z: q.z, cx: q.cx, cy: q.cy, whole: !!q.whole }); }; im.onerror = function(){ res(null); }; im.src = u; }); }))
+function restore(r){ return Promise.all((r.photos || []).map(function(q){ if (!q) return null; return new Promise(function(res){ var u = URL.createObjectURL(q.b), im = new Image(); im.onload = function(){ var c = document.createElement("canvas"); c.width = q.w; c.height = q.h; c.getContext("2d").drawImage(im, 0, 0, q.w, q.h); URL.revokeObjectURL(u); res({ src: c, w: q.w, h: q.h, ow: q.ow, oh: q.oh, z: Math.max(1, q.z), cx: q.cx, cy: q.cy, seen: true }); }; im.onerror = function(){ res(null); }; im.src = u; }); }))
   .then(function(ph){ fill(r); st.photos = ph; persist(); openEd(); }); }
 if (editId) { var oldKey = null; try { oldKey = localStorage.getItem("cgse-key-" + editId); } catch (e) {}
   dbGet(editId).then(function(r){ return r || (oldKey ? dbGet(oldKey) : null); }).then(function(r){ if (r) return restore(r);
@@ -52,9 +70,9 @@ function finalize(form){ if (adding) return;
   var job = prepare(), props = cartProps(job);
   form.querySelectorAll("input[data-cgse]").forEach(function(x){ x.remove(); });
   Object.keys(props).forEach(function(k){ if (!props[k]) return; var x = document.createElement("input"); x.type = "hidden"; x.name = "properties[" + k + "]"; x.value = props[k]; x.setAttribute("data-cgse", "1"); form.appendChild(x); });
-  up = { id: null, sig: null, job: null, ver: 0 }; watch(job);
+  up = { id: null, sig: null, job: null, ver: 0 }; watch(job); added = false;
   Promise.race([keep(job.id), new Promise(function(r){ setTimeout(r, 4000); })]).then(function(){ adding = false; $("seAdd").disabled = $("seOpen").disabled = false; closeEd(true); clearTimeout(prepT); fromEnd = false;
-    form.__cgseReady = true; var btn = form.querySelector("[name=add]"); if (form.requestSubmit) form.requestSubmit(btn || undefined); else btn.click(); if (editId && editId !== job.id) { replaceOld(editId, job.id); editId = null; } }); }
+    form.__cgseReady = true; var btn = form.querySelector("[name=add]"); if (form.requestSubmit) form.requestSubmit(btn || undefined); else btn.click(); added = true; drawMini(); if (editId && editId !== job.id) { replaceOld(editId, job.id); editId = null; } }); }
 function isOurForm(f){ var idEl = f && f.querySelector && f.querySelector("[name=id]"); return !!(idEl && CFG.variantIds.indexOf(+idEl.value) > -1 && f.querySelector("[name=add]")); }
 function ourForm(){ return Array.prototype.find.call(document.querySelectorAll("form"), isOurForm); }
 document.addEventListener("submit", function(e){ var f = e.target; if (!isOurForm(f)) return;
@@ -66,10 +84,10 @@ function sizeNow(){ var s = sizeSel(); return s ? s.value : ""; }
 function place(){ var f = ourForm(); if (!f || card.dataset.on) return; var btn = f.querySelector("[name=add]"), row = btn.closest(".d-flex") || btn, sels = f.querySelectorAll("select.product-option"), s = sels[0];
   card.dataset.on = "1"; row.parentNode.insertBefore(card, row); card.hidden = false; row.classList.add("sx-hidden");
   if (sels.length === 1 && s.options.length < 9) { var g = card.querySelector(".sx-size-g"), wrap = s.closest(".product-options") || s.parentNode; wrap.classList.add("sx-hidden"); $("sxSize").hidden = false;
-    var sync = function(){ Array.prototype.forEach.call(g.children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.v === s.value)); }); drawMini(); };
-    Array.prototype.forEach.call(s.options, function(o){ var b = document.createElement("button"), v = (window.productVariants || []).find(function(x){ return x.options && x.options[0] === o.value; }); b.type = "button"; b.dataset.v = o.value; b.textContent = o.textContent.trim(); b.disabled = !!(v && !v.available); b.onclick = function(){ s.value = o.value; s.dispatchEvent(new Event("change", { bubbles: true })); sync(); }; g.appendChild(b); });
+    var g2 = $("sxSize2").querySelector(".sx-size-g"), sync = function(){ [g, g2].forEach(function(q){ Array.prototype.forEach.call(q.children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.v === s.value)); }); }); drawMini(); };
+    [g, g2].forEach(function(g){ Array.prototype.forEach.call(s.options, function(o){ var b = document.createElement("button"), v = (window.productVariants || []).find(function(x){ return x.options && x.options[0] === o.value; }); b.type = "button"; b.dataset.v = o.value; b.textContent = o.textContent.trim(); b.disabled = !!(v && !v.available); b.onclick = function(){ s.value = o.value; s.dispatchEvent(new Event("change", { bubbles: true })); sync(); }; g.appendChild(b); }); });
     s.addEventListener("change", sync); sync(); }
-  drawMini(); floats(); }
+  drawMini(); floats(); countCart(); }
 /* the floating WhatsApp and accessibility buttons do not sit on top of the size and design buttons on phones */
 function floats(){ if (!window.matchMedia("(max-width:767px)").matches) return; var t = 0;
   function run(){ t = 0; var r = card.getBoundingClientRect(), hits = function(b){ return r.top < b.bottom && r.bottom > b.top; };

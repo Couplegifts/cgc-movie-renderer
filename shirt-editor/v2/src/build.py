@@ -13,7 +13,7 @@ I['LAY']=''.join(f'<button type="button" data-count="{n}">{mini(n)}<span>{n} ×ª×
 h=open('ui.html').read()
 for k,v in I.items(): h=rep(h,'{'+k+'}',v)
 h=re.sub(r'\n\s*','',h)
-H=json.loads(re.search(r"H=json.loads\('(.*?)'\)",g).group(1))
+H=json.load(open('model2.json'))
 css=rep(open('ui.css').read(),'{M3}',','.join(f'{v:.7f}' for v in [H[0][0],H[1][0],0,H[2][0],H[0][1],H[1][1],0,H[2][1],0,0,1,0,H[0][2],H[1][2],0,1]))
 # --- base: drawing engine unchanged, except: 6 photos as the start, clearer empty places, no orange dot in the preview
 a=a[:a.index('/* hooks for the extras')]
