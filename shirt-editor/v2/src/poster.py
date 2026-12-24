@@ -20,7 +20,7 @@ def html(h):
 <div class="sx-c" id="sxC2"><div class="sx-ch"><div><h2 id="sxH2"></h2><p id="seSlotMeta" role="status"></p></div></div>{add2}<div class="sx-tiles" id="seSlots"></div>{act}</div>{help_}</section>
 <section data-s="2" hidden><label class="sx-f"><span>שם הסרט<em id="seCTitle"></em></span><input type="text" id="seTitle" maxlength="22" autocomplete="off" enterkeyhint="done"></label><div class="sx-chips" id="seChips"></div>
 <div class="sx-fl">פונט לכותרת</div><div class="sx-chips sx-fonts" id="sxFonts" role="group" aria-label="פונט לכותרת"></div>
-<label class="sx-f"><span>תקציר<em id="seCName"></em></span><textarea id="seName" maxlength="500" rows="3" placeholder="כתבו כאן כמה מילים על הסיפור שלכם: איך הכרתם, מה אתם אוהבים לעשות יחד…"></textarea></label><button type="button" class="sx-lnk" id="sxBack" hidden>החזרת הטקסט שכתבתי</button>
+<label class="sx-f"><span>תקציר<em id="seCName"></em></span><textarea id="seName" maxlength="380" rows="3" placeholder="כתבו כאן כמה מילים על הסיפור שלכם: איך הכרתם, מה אתם אוהבים לעשות יחד…"></textarea></label><button type="button" class="sx-lnk" id="sxBack" hidden>החזרת הטקסט שכתבתי</button>
 <div class="sx-fl">אין רעיון? לחצו על הצעה, ואפשר לשנות אותה</div><div class="sx-sug" id="sxSug"></div></section>
 '''
     h=h[:i]+mid+h[j:]

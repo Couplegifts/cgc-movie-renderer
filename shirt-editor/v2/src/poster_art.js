@@ -4,7 +4,7 @@ var CFG = window.CGSE_CFG, WK = "https://cgc-shirts.gifts-for-couple-collection.
 /* the poster: 1414 x 2000 is the template (A4); the print file itself is made on the server from the saved design */
 var PW = 2480, PH = 3508, DW = 1414, DH = 2000, PHOTO_H = 1775, MAXSRC = 2400, LAYOUTS = { 5: 1 };
 var CELLS = [[0, 0, DW, PHOTO_H], [1050, 1620, 282, 324], [733, 1620, 282, 324], [404, 1620, 282, 324], [73, 1620, 282, 324]].map(function(r){ return { x: r[0], y: r[1], w: r[2], h: r[3] }; });
-var TITLE = { right: 1342, dy: -228, min: 60 }, SYN = { right: 1338, bottom: 1425, line: 40, size: 27, maxW: 1264, maxLines: 6 }, SPR = { top10: [830, -200], match: [1020, -88] };
+var TITLE = { right: 1342, dy: -228, min: 60 }, SYN = { right: 1338, bottom: 1425, line: 50, size: 37, maxW: 1264, maxLines: 5 }, SPR = { top10: [830, -200], match: [1020, -88] };
 /* the fonts a customer can pick for the title: name, weight, biggest size, widest line, slant */
 var FONTS = [["כתב יד", "CGP-Title", 700, 150, 900, .18], ["מודגש", "Secular One", 400, 132, 1000, 0], ["קולנוע", "Karantina", 700, 205, 1000, 0], ["קלאסי", "Frank Ruhl Libre", 900, 138, 1000, 0], ["עגול", "Rubik", 900, 124, 1000, 0], ["דק", "Amatic SC", 700, 190, 1000, 0], ["רטרו", "Suez One", 400, 128, 1000, 0]];
 function fontCss(f, z){ return f[2] + " " + z + "px '" + f[1] + "', 'Heebo', sans-serif"; }
@@ -46,7 +46,7 @@ function drawDesign(c, k, opt, S){ S = S || st; if (!opt.over) { c.save(); c.set
   if (t) { var f = FONTS[S.font || 0], z = f[3]; c.font = fontCss(f, z * k); while (c.measureText(t).width > f[4] * k && z > TITLE.min) { z -= 2; c.font = fontCss(f, z * k); }
     c.save(); c.translate(TITLE.right * k, (top + TITLE.dy) * k); c.transform(1, 0, -f[5], 1, 0, 0); c.shadowColor = "rgba(0,0,0,.55)"; c.shadowBlur = 16 * k; c.shadowOffsetY = 4 * k; c.fillStyle = "#fff"; c.fillText(t, 0, 0); c.restore(); }
   c.font = "400 " + SYN.size * k + "px " + FB; c.fillStyle = "#fff"; c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 6 * k; lines.forEach(function(l, i){ c.fillText(l, SYN.right * k, (top + SYN.size + i * SYN.line) * k); }); c.restore();
-  if (blank) { c.save(); c.fillStyle = "rgba(255,255,255,.3)"; [1150, 1210, 620].forEach(function(w, i){ c.fillRect((SYN.right - w) * k, (top + 9 + i * SYN.line) * k, w * k, 13 * k); }); c.restore(); }
+  if (blank) { c.save(); c.fillStyle = "rgba(255,255,255,.3)"; [1150, 1210, 620].forEach(function(w, i){ c.fillRect((SYN.right - w) * k, (top + 12 + i * SYN.line) * k, w * k, 17 * k); }); c.restore(); }
   if (opt.mark) { c.save(); c.translate(DW / 2 * k, DH / 2 * k); c.rotate(-Math.PI / 6); c.font = "700 " + 46 * k + "px " + FB; c.textAlign = "center"; c.fillStyle = "rgba(255,255,255,.22)"; for (var y = -1500; y <= 1500; y += 230) for (var x = -1400; x <= 1400; x += 700) c.fillText("תצוגה מקדימה · Couple Gift Collection", (x + ((y / 230) % 2 ? 350 : 0)) * k, y * k); c.restore(); } }
 /* while choosing photos: a gold outline shows which part of the poster is being filled now */
 function guide(c, k){ if (!artReady) return; var m = !st.photos[0], n = 0; for (var i = 1; i < 5; i++) if (st.photos[i]) n++; if (!m && n === 4) return;
