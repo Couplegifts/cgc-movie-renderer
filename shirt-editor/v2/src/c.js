@@ -13,66 +13,89 @@ function isOpen(){ return ed.classList.contains("se-show"); }
 function firstLack(){ for (var s = 2; s < 5; s++) if (lacks(s)) return s; return 5; }
 function openEd(n){ assets(); if (!isOpen()) { ed.classList.add("se-show"); document.documentElement.classList.add("se-lock"); if (!histOn) { histOn = true; try { history.pushState({ cgse: 1 }, ""); } catch (e) {} } }
   goStep(n || (complete() ? 5 : haveN() ? firstLack() : 1)); renderSlots(); fitView(); render(); }
-function closeEd(quiet){ if (!isOpen()) return; ed.classList.remove("se-show"); document.documentElement.classList.remove("se-lock"); if (histOn && !quiet) { histOn = false; try { history.back(); } catch (e) {} } if (!quiet) schedulePrep(); drawMini(); }
+function closeEd(quiet){ if (!isOpen()) return; $("sxS1").textContent = "אפשר לשנות גם אחר כך"; ed.classList.remove("se-show"); document.documentElement.classList.remove("se-lock"); if (histOn && !quiet) { histOn = false; try { history.back(); } catch (e) {} } if (!quiet) schedulePrep(); drawMini(); }
 /* the phone's back button goes one step back instead of leaving the page */
 window.addEventListener("popstate", function(){ if (!histOn) return; histOn = false; if (!isOpen()) return; if (!$("sxView").hidden) closeView(); else if (!$("seCrop").hidden) { closeCrop(); } else if (step > 1) goStep(step - 1); else { closeEd(); return; } histOn = true; try { history.pushState({ cgse: 1 }, ""); } catch (e) {} });
 function started(){ return !!(st.name || st.date || st.photos.some(Boolean)); }
-function drawMini(){ if (mraf) return; mraf = requestAnimationFrame(function(){ mraf = 0; if (isOpen()) return; var done = complete(), cta = $("seOpen"), more = eligible(); $("sxReady").hidden = !done; $("sxEdit").hidden = added; $("sxToCart").hidden = !added;
+function drawMini(){ if (mraf) return; mraf = requestAnimationFrame(function(){ mraf = 0; if (isOpen()) return; var done = complete(), cta = $("seOpen"), more = eligible(); $("sxReady").hidden = !done;  $("sxToCart").hidden = !added;
   $("seCardT").textContent = added ? "✓ החולצה בעגלה" : "העיצוב שלכם מוכן";
   if (done) { var p = shirtPic(276); if (p) { mini.width = p.width; mini.height = p.height; mini.getContext("2d").drawImage(p, 0, 0); } }
-  if (added) cta.textContent = "לעצב עוד חולצה" + (more ? " ב־" + priceText() : ""); else if (done) buyLabel(cta); else cta.textContent = st.photos.some(Boolean) ? "להמשיך לעצב את החולצה" : more ? "לעצב חולצה שנייה ב־" + priceText() : "להתחיל לעצב את החולצה";
+  if (added && !editId) cta.textContent = "לעצב עוד חולצה" + (more ? " ב־" + priceText() : ""); else if (done) buyLabel(cta); else cta.textContent = st.photos.some(Boolean) ? "להמשיך לעצב את החולצה" : more ? "לעצב חולצה שנייה ב־" + priceText() : "להתחיל לעצב את החולצה";
   offer(); }); }
 /* ---------- a second shirt for less: the discount itself is a Shopify automatic discount, here it is only shown ---------- */
 var added = false, inCart = 0;
-function eligible(){ return !!(CFG.second && inCart % 2 === 1); }
+function eligible(){ return !!(CFG.second && (inCart - (editId ? 1 : 0)) % 2 === 1); }
 function esc(t){ return String(t).replace(/</g, "&lt;"); }
-function offer(){ var o = $("sxOffer"), full = priceText(true); o.hidden = !CFG.second || !full || (added && !eligible()); if (o.hidden) return; var low = eligible() ? priceText() : lessText();
+function offer(){ var o = $("sxOffer"), full = priceText(true); o.hidden = !CFG.second || !full || !!editId || (added && !eligible()); if (o.hidden) return; var low = eligible() ? priceText() : lessText();
   o.innerHTML = eligible() ? "החולצה השנייה ב־<b>" + esc(low) + "</b> במקום <s>" + esc(full) + "</s>. ההנחה יורדת לבד בעגלה" : "חולצה שנייה ב־<b>" + esc(low) + "</b> במקום <s>" + esc(full) + "</s>"; }
-function lessText(){ var k = inCart; inCart = 1; var t = priceText(); inCart = k; return t; }
-function countCart(){ if (!CFG.second) return Promise.resolve(); return fetch("/cart.js").then(function(r){ return r.json(); }).then(function(c){ inCart = c.items.reduce(function(n, i){ return n + (CFG.variantIds.indexOf(i.variant_id) > -1 ? i.quantity : 0); }, 0); drawMini(); inDrawer(); }).catch(function(){}); }
+function lessText(){ var k = inCart, e = editId; inCart = 1; editId = null; var t = priceText(); inCart = k; editId = e; return t; }
+function countCart(){ if (!CFG.second) return Promise.resolve(); return fetch("/cart.js").then(function(r){ return r.json(); }).then(function(c){ inCart = c.items.reduce(function(n, i){ return n + (CFG.variantIds.indexOf(i.variant_id) > -1 ? i.quantity : 0); }, 0);
+  if (added && lastId && !c.items.some(function(i){ return i.properties && i.properties["_מזהה עיצוב"] === lastId; })) { added = false; if (editId === lastId) editId = null; lastId = null; saveDraft(); } drawMini(); inDrawer(); }).catch(function(){}); }
 function inDrawer(){ var body = document.querySelector("#offcanvas-cart .offcanvas-body"); if (!body) return; var old = body.querySelector(".sx-second"); if (old) old.remove(); if (!eligible()) return;
   var d = document.createElement("div"); d.className = "sx-second"; d.innerHTML = "<strong>רוצים גם חולצה לבן או לבת הזוג?</strong><span>החולצה השנייה ב־<b>" + esc(priceText()) + "</b> במקום <s>" + esc(priceText(true)) + "</s>, עם תמונות וכיתוב משלה</span><button type='button'>לעצב עוד חולצה</button>";
   d.querySelector("button").onclick = function(){ var oc = document.getElementById("offcanvas-cart"); if (window.bootstrap && bootstrap.Offcanvas) bootstrap.Offcanvas.getOrCreateInstance(oc).hide(); setTimeout(newShirt, 350); }; body.insertBefore(d, body.firstChild); }
 window.addEventListener("updated.ecomify.cart", countCart);
 /* a clean start for the next shirt: the title turns to the other half of the couple, the date stays */
 var OTHER = { GIRLFRIEND: "BOYFRIEND", BOYFRIEND: "GIRLFRIEND", WIFE: "HUSBAND", HUSBAND: "WIFE" };
-function newShirt(){ if (added || !st.photos.some(Boolean)) { var d = st.date; added = false; fromEnd = false; pick = -1; st.photos = []; fill({ title: OTHER[st.title] || st.title, name: "", date: d, d1: st.d1, d2: st.d2, count: st.count }); persist(); renderSlots(); } openEd(st.photos.some(Boolean) ? undefined : 1); }
-$("seOpen").onclick = function(){ if (added) newShirt(); else if (complete()) addNow(); else openEd(); }; $("sxEdit").onclick = mini.onclick = function(){ openEd(5); }; $("seClose").onclick = function(){ closeEd(); };
+/* step 5: the same offer, before the first shirt goes to the cart */
+function moreOffer(){ var full = priceText(true); $("sxMore").hidden = !CFG.second || !full || !!editId || eligible(); $("sxMoreT").innerHTML = "השנייה ב־<b>" + esc(lessText()) + "</b> במקום <s>" + esc(full) + "</s>. החולצה הזאת תיכנס לעגלה"; }
+$("sxMoreB").onclick = function(){ var f = ourForm(); if (f) finalize(f, true); };
+$("sxChg").onclick = function(){ var h = $("sxSize2").hidden; $("sxSize2").hidden = !h; this.setAttribute("aria-expanded", String(h)); layout(); };
+function newShirt(){ editId = null; if (added || !st.photos.some(Boolean)) { var d = st.date; added = false; fromEnd = false; pick = -1; st.photos = []; fill({ title: OTHER[st.title] || st.title, name: "", date: d, d1: st.d1, d2: st.d2, count: st.count }); persist(); renderSlots(); } openEd(st.photos.some(Boolean) ? undefined : 1); }
+function openDrawer(){ var oc = document.getElementById("offcanvas-cart"); if (!oc || !window.bootstrap || !bootstrap.Offcanvas) return false; bootstrap.Offcanvas.getOrCreateInstance(oc).show(); return true; }
+$("sxToCart").onclick = function(e){ if (openDrawer()) e.preventDefault(); };
+$("seOpen").onclick = function(){ if (added) newShirt(); else if (complete()) addNow(); else openEd(); }; /* a shirt that is already in the cart: change it there instead of adding another one */
+$("sxEdit").onclick = mini.onclick = function(){ if (added && lastId) editId = lastId; openEd(5); }; $("seClose").onclick = function(){ closeEd(); };
 function addNow(){ var f = ourForm(), b = f && f.querySelector("[name=add]"); if (b) b.click(); }
 $("seAdd").onclick = addNow;
 document.addEventListener("keydown", function(e){ if (e.key === "Escape" && isOpen() && $("seCrop").hidden) closeEd(); });
 {UPLOAD}
 /* ---------- the design kept on this device: picture for the cart, and everything needed to edit it again ---------- */
-var DB = null, editId = new URLSearchParams(location.search).get("cgse_edit");
+var DB = null, lastId = null, draftOn = false, draftT = 0, editId = new URLSearchParams(location.search).get("cgse_edit");
 function db(){ return DB || (DB = new Promise(function(res, rej){ var r = indexedDB.open("cgse", 1); r.onupgradeneeded = function(){ r.result.createObjectStore("d"); }; r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; })); }
 function dbPut(k, v){ return db().then(function(d){ return new Promise(function(res, rej){ var t = d.transaction("d", "readwrite"); t.objectStore("d").put(v, k); t.oncomplete = res; t.onerror = t.onabort = function(){ rej(t.error); }; }); }); }
 function dbGet(k){ return db().then(function(d){ return new Promise(function(res){ var q = d.transaction("d").objectStore("d").get(k); q.onsuccess = function(){ res(q.result); }; q.onerror = function(){ res(null); }; }); }).catch(function(){ return null; }); }
 function keep(id){ try { var pic = shirtPic(560); if (pic) localStorage.setItem("cgse-prev-" + id, pic.toDataURL("image/jpeg", .8)); } catch (e) { console.warn("[cgse] picture", e); }
-  var s = { title: st.title, name: st.name, date: st.date, d1: st.d1, d2: st.d2, count: st.count, at: Date.now() };
-  return Promise.all(st.photos.slice(0, st.count).map(function(q){ return q ? toBlob(q.src, "image/jpeg", .92).then(function(b){ return { b: b, w: q.w, h: q.h, ow: q.ow, oh: q.oh, z: q.z, cx: q.cx, cy: q.cy }; }) : null; })).then(function(ph){ s.photos = ph; return dbPut(id, s); }).catch(function(e){ console.warn("[cgse] keep", e); }); }
+  return dbPut2(id).catch(function(e){ console.warn("[cgse] keep", e); }); }
+/* photos are kept as plain bytes (iPhones do not always keep image files in the browser's storage); each photo is packed once */
+function bytes(q){ return q.bytes || (q.bytes = toBlob(q.src, "image/jpeg", .92).then(function(b){ return b.arrayBuffer(); })); }
+function dbPut2(key, more){ var s = Object.assign({ title: st.title, name: st.name, date: st.date, d1: st.d1, d2: st.d2, count: st.count, size: sizeNow(), at: Date.now() }, more || {}), list = st.photos.slice(0, st.count).map(function(q){ return q && { q: q, z: q.z, cx: q.cx, cy: q.cy }; });
+  return Promise.all(list.map(function(o){ return o ? bytes(o.q).then(function(b){ return { b: b, w: o.q.w, h: o.q.h, ow: o.q.ow, oh: o.q.oh, z: o.z, cx: o.cx, cy: o.cy, seen: !!o.q.seen }; }) : null; })).then(function(ph){ s.photos = ph; return dbPut(key, s); }); }
+/* the design in progress, so leaving for the cart (or closing the page) does not lose the photos */
+function saveDraft(){ if (!draftOn) return; clearTimeout(draftT); draftT = setTimeout(function(){ draftT = 0; dbPut2("draft", { added: added, lastId: lastId, editId: editId }).catch(function(e){ console.warn("[cgse] draft", e); }); }, 350); }
+window.addEventListener("pagehide", function(){ if (draftT) { clearTimeout(draftT); draftT = 0; dbPut2("draft", { added: added, lastId: lastId, editId: editId }).catch(function(){}); } });
+window.addEventListener("pageshow", function(e){ if (e.persisted) countCart(); });
 function fill(r){ st.count = LAYOUTS[r.count] ? r.count : st.count; [["seTitle", "title"], ["seName", "name"], ["seDate", "date"], ["seD1", "d1"], ["seD2", "d2"]].forEach(function(f){ var el = $(f[0]); el.value = r[f[1]] || ""; el.dispatchEvent(new Event("input")); }); }
-function restore(r){ return Promise.all((r.photos || []).map(function(q){ if (!q) return null; return new Promise(function(res){ var u = URL.createObjectURL(q.b), im = new Image(); im.onload = function(){ var c = document.createElement("canvas"); c.width = q.w; c.height = q.h; c.getContext("2d").drawImage(im, 0, 0, q.w, q.h); URL.revokeObjectURL(u); res({ src: c, w: q.w, h: q.h, ow: q.ow, oh: q.oh, z: Math.max(1, q.z), cx: q.cx, cy: q.cy, seen: true }); }; im.onerror = function(){ res(null); }; im.src = u; }); }))
-  .then(function(ph){ fill(r); st.photos = ph; persist(); openEd(); }); }
-if (editId) { var oldKey = null; try { oldKey = localStorage.getItem("cgse-key-" + editId); } catch (e) {}
-  dbGet(editId).then(function(r){ return r || (oldKey ? dbGet(oldKey) : null); }).then(function(r){ if (r) return restore(r);
+function restore(r){ return Promise.all((r.photos || []).map(function(q){ if (!q) return null; return new Promise(function(res){ var u = URL.createObjectURL(q.b instanceof Blob ? q.b : new Blob([q.b], { type: "image/jpeg" })), im = new Image(); im.onload = function(){ var c = document.createElement("canvas"); c.width = q.w; c.height = q.h; c.getContext("2d").drawImage(im, 0, 0, q.w, q.h); URL.revokeObjectURL(u); res({ src: c, w: q.w, h: q.h, ow: q.ow, oh: q.oh, z: Math.max(1, q.z), cx: q.cx, cy: q.cy, seen: q.seen !== false }); }; im.onerror = function(){ res(null); }; im.src = u; }); }))
+  .then(function(ph){ fill(r); st.photos = ph; persist(); renderSlots(); render(); drawMini(); }); }
+/* the address keeps no "edit" mark, so a reload does not start the edit again */
+function cleanUrl(){ try { var u = new URL(location.href); u.searchParams.delete("cgse_edit"); history.replaceState(history.state, "", u); } catch (e) {} }
+if (!editId) dbGet("draft").then(function(r){ if (!r || Date.now() - r.at > 14 * 864e5 || !(r.photos || []).some(Boolean) || st.photos.some(Boolean)) return; added = !!r.added; lastId = r.lastId || null; editId = r.editId || null; return ready().then(function(){ setSize(r.size); return restore(r); }).then(countCart); }).catch(function(e){ console.warn("[cgse] draft", e); }).then(function(){ draftOn = true; if (st.photos.some(Boolean)) saveDraft(); });
+if (editId) { lastId = editId; added = true; draftOn = true; cleanUrl(); var oldKey = null; try { oldKey = localStorage.getItem("cgse-key-" + editId); } catch (e) {}
+  dbGet(editId).then(function(r){ return r || (oldKey ? dbGet(oldKey) : null); }).then(function(r){ if (r) return ready().then(function(){ setSize(r.size); return restore(r); }).then(function(){ openEd(5); countCart(); });
     return fetch("/cart.js").then(function(x){ return x.json(); }).then(function(c){ var it = c.items.find(function(i){ return i.properties && i.properties["_מזהה עיצוב"] === editId; }); if (!it) return; var p = it.properties, d = /^(\d+)\/(\d+)\/(\d+)$/.exec(p["תאריך"] || ""), dd = (p["הקדשה"] || "").split(" / ");
       fill({ title: p["כותרת"], name: p["שם"], date: d ? "20" + ("0" + d[3]).slice(-2) + "-" + ("0" + d[2]).slice(-2) + "-" + ("0" + d[1]).slice(-2) : "", d1: dd[0], d2: dd[1], count: +p["כמות תמונות"] || 0 }); openEd(2);
       msg("הטקסטים חזרו. את התמונות צריך להעלות שוב, כי הן לא נשמרו בדפדפן הזה."); }); }).catch(function(e){ console.warn("[cgse] edit", e); }); }
 /* editing from the cart: once the new design is in the cart, the old line goes */
 function replaceOld(oldId, newId){ var n = 0; (function poll(){ fetch("/cart.js").then(function(r){ return r.json(); }).then(function(c){ var P = function(id){ return c.items.filter(function(i){ return i.properties && i.properties["_מזהה עיצוב"] === id; }); };
   if (!P(newId).length) { if (++n < 40) setTimeout(poll, 500); return; }
-  P(oldId).reduce(function(pr, it){ return pr.then(function(){ return fetch("/cart/change.js", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: it.key, quantity: 0 }) }); }); }, Promise.resolve()).then(function(){ var go = function(){ location.href = "/cart"; }; Promise.all(Array.from(pending)).then(go, function(){}); }); }).catch(function(){}); })(); }
+  P(oldId).reduce(function(pr, it){ return pr.then(function(){ return fetch("/cart/change.js", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: it.key, quantity: 0 }) }); }); }, Promise.resolve()).then(function(){ if (window.refreshCartContents) window.refreshCartContents({ ok: true, url: "" }); }); }).catch(function(){}); })(); }
 var adding = false;
-function finalize(form){ if (adding) return;
+function finalize(form, more){ if (adding) return;
   var miss = problems().filter(function(it){ return !it[0]; });
   if (miss.length) { openEd(started() ? miss[0][2] : 1); if (started()) msg("כדי להוסיף לעגלה חסר: " + miss.map(function(m){ return m[1]; }).join(", ")); return; }
-  adding = true; clearTimeout(prepT); $("seAdd").disabled = $("seOpen").disabled = true;
+  adding = true; clearTimeout(prepT); $("seAdd").disabled = $("seOpen").disabled = $("sxMoreB").disabled = true; if (more) $("sxMoreB").textContent = "מוסיפים לעגלה…";
   var job = prepare(), props = cartProps(job);
   form.querySelectorAll("input[data-cgse]").forEach(function(x){ x.remove(); });
   Object.keys(props).forEach(function(k){ if (!props[k]) return; var x = document.createElement("input"); x.type = "hidden"; x.name = "properties[" + k + "]"; x.value = props[k]; x.setAttribute("data-cgse", "1"); form.appendChild(x); });
-  up = { id: null, sig: null, job: null, ver: 0 }; watch(job); added = false;
-  Promise.race([keep(job.id), new Promise(function(r){ setTimeout(r, 4000); })]).then(function(){ adding = false; $("seAdd").disabled = $("seOpen").disabled = false; closeEd(true); clearTimeout(prepT); fromEnd = false;
-    form.__cgseReady = true; var btn = form.querySelector("[name=add]"); if (form.requestSubmit) form.requestSubmit(btn || undefined); else btn.click(); added = true; drawMini(); if (editId && editId !== job.id) { replaceOld(editId, job.id); editId = null; } }); }
+  up = { id: null, sig: null, job: null, ver: 0 }; watch(job);
+  var was = editId, idle = function(){ adding = false; $("seAdd").disabled = $("seOpen").disabled = $("sxMoreB").disabled = false; $("sxMoreB").textContent = "לעצב עוד חולצה"; };
+  Promise.race([keep(job.id), new Promise(function(r){ setTimeout(r, 4000); })]).then(function(){ clearTimeout(prepT);
+    /* "one more shirt": add this one quietly and go straight to the next */
+    if (more) return fetch("/cart/add.js", { method: "POST", body: new FormData(form) }).then(function(res){ if (!res.ok) throw new Error("add " + res.status); inCart++; added = true; lastId = job.id; if (window.refreshCartContents) window.refreshCartContents(res); idle(); newShirt(); $("sxS1").textContent = "✓ החולצה הראשונה בעגלה. עכשיו מעצבים את השנייה"; layout(); })
+      .catch(function(e){ console.warn("[cgse] add", e); idle(); msg("ההוספה לעגלה לא הצליחה, נסו שוב"); });
+    idle(); closeEd(true); fromEnd = false; added = true; lastId = job.id; editId = null; saveDraft();
+    form.__cgseReady = true; var btn = form.querySelector("[name=add]"); if (form.requestSubmit) form.requestSubmit(btn || undefined); else btn.click(); drawMini(); if (was && was !== job.id) replaceOld(was, job.id); }); }
 function isOurForm(f){ var idEl = f && f.querySelector && f.querySelector("[name=id]"); return !!(idEl && CFG.variantIds.indexOf(+idEl.value) > -1 && f.querySelector("[name=add]")); }
 function ourForm(){ return Array.prototype.find.call(document.querySelectorAll("form"), isOurForm); }
 document.addEventListener("submit", function(e){ var f = e.target; if (!isOurForm(f)) return;
@@ -80,11 +103,13 @@ document.addEventListener("submit", function(e){ var f = e.target; if (!isOurFor
   e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation(); finalize(f); }, true);
 /* ---------- product page: size buttons (they drive the store's own size field) and one clear button ---------- */
 function sizeSel(){ var f = ourForm(); return f && f.querySelector("select.product-option"); }
+function setSize(v){ var s = sizeSel(); if (!s || !v || s.value === v || !Array.prototype.some.call(s.options, function(o){ return o.value === v; })) return; s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); }
+function ready(){ return document.readyState === "loading" ? new Promise(function(r){ document.addEventListener("DOMContentLoaded", r); }) : Promise.resolve(); }
 function sizeNow(){ var s = sizeSel(); return s ? s.value : ""; }
 function place(){ var f = ourForm(); if (!f || card.dataset.on) return; var btn = f.querySelector("[name=add]"), row = btn.closest(".d-flex") || btn, sels = f.querySelectorAll("select.product-option"), s = sels[0];
   card.dataset.on = "1"; row.parentNode.insertBefore(card, row); card.hidden = false; row.classList.add("sx-hidden");
   if (sels.length === 1 && s.options.length < 9) { var g = card.querySelector(".sx-size-g"), wrap = s.closest(".product-options") || s.parentNode; wrap.classList.add("sx-hidden"); $("sxSize").hidden = false;
-    var g2 = $("sxSize2").querySelector(".sx-size-g"), sync = function(){ [g, g2].forEach(function(q){ Array.prototype.forEach.call(q.children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.v === s.value)); }); }); drawMini(); };
+    var g2 = $("sxSize2"), sync = function(){ [g, g2].forEach(function(q){ Array.prototype.forEach.call(q.children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.v === s.value)); }); }); $("sxFin").textContent = "מידה " + s.value + " ·"; saveDraft(); drawMini(); };
     [g, g2].forEach(function(g){ Array.prototype.forEach.call(s.options, function(o){ var b = document.createElement("button"), v = (window.productVariants || []).find(function(x){ return x.options && x.options[0] === o.value; }); b.type = "button"; b.dataset.v = o.value; b.textContent = o.textContent.trim(); b.disabled = !!(v && !v.available); b.onclick = function(){ s.value = o.value; s.dispatchEvent(new Event("change", { bubbles: true })); sync(); }; g.appendChild(b); }); });
     s.addEventListener("change", sync); sync(); }
   drawMini(); floats(); countCart(); }

@@ -16,8 +16,8 @@
     <button type="button" class="sx-zoom" id="sxZoom" aria-label="הגדלת החולצה" aria-pressed="false">{Z}</button>
   </div>
   <div class="sx-panel" id="sxPanel">
-    <section data-s="1"><div class="sx-q"><h2>כמה תמונות על החולצה?</h2><p>אפשר לשנות גם אחר כך</p></div>
-      <div class="sx-lay" role="group" aria-label="כמות תמונות">{LAY}</div><div class="sx-size" id="sxSize2" hidden><div class="sx-size-l" id="sxSize2L">מידה לחולצה הזאת</div><div class="sx-size-g" role="group" aria-labelledby="sxSize2L"></div></div></section>
+    <section data-s="1"><div class="sx-q"><h2>כמה תמונות על החולצה?</h2><p id="sxS1">אפשר לשנות גם אחר כך</p></div>
+      <div class="sx-lay" role="group" aria-label="כמות תמונות">{LAY}</div></section>
     <section data-s="2" hidden><div class="sx-q"><h2>הוסיפו את התמונות שלכם</h2><p id="seSlotMeta" role="status"></p></div>
       <button type="button" class="sx-add" id="seUp">{P}<span id="sxUpT"></span></button>
       <input type="file" id="seFiles" accept="image/*" multiple hidden><input type="file" id="seOne" accept="image/*" hidden>
@@ -34,9 +34,11 @@
       <div class="sx-row"><label class="sx-f"><span>הקדשה (לא חובה)<em id="seCD1"></em></span><input type="text" id="seD1" dir="ltr" maxlength="14" placeholder="I ♥ MY" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></label>
       <label class="sx-f"><span>שורה שנייה<em id="seCD2"></em></span><input type="text" id="seD2" dir="ltr" maxlength="14" placeholder="BABY" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></label>
       <button type="button" class="sx-heart" id="seHeart" aria-label="הוספת לב להקדשה">♥</button></div></section>
-    <section data-s="5" hidden><div class="sx-q"><h2>החולצה שלכם מוכנה</h2><p id="sxFin"></p></div>
+    <section data-s="5" hidden><div class="sx-q"><h2>החולצה שלכם מוכנה</h2><p><span id="sxFin"></span> <button type="button" class="sx-lnk" id="sxChg" aria-expanded="false">שינוי מידה</button></p></div>
+      <div class="sx-size-g" id="sxSize2" role="group" aria-label="מידה" hidden></div>
       <div class="sx-tog"><button type="button" id="seVD" aria-pressed="true">החולצה</button><button type="button" id="seVS" aria-pressed="false">על דוגמן</button></div>
       <div class="sx-eds"><button type="button" data-go="2">תמונות</button><button type="button" data-go="3">כותרת</button><button type="button" data-go="4">שמות ותאריך</button></div>
+      <div class="sx-more" id="sxMore" hidden><div><strong>רוצים גם חולצה לבן או לבת הזוג?</strong><span id="sxMoreT"></span></div><button type="button" id="sxMoreB">לעצב עוד חולצה</button></div>
       <p class="sx-hint">משהו לא מסתדר? <a class="se-walink" href="#" target="_blank" rel="noopener">כתבו לנו בוואטסאפ</a></p></section>
   </div>
   <div class="sx-foot"><div class="sx-msg" id="seCartErr" role="status" hidden></div>

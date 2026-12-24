@@ -59,7 +59,7 @@ function lacks(s){ return s === 2 ? st.count - haveN() : s === 3 ? (st.title.tri
 function msg(t){ var m = $("seCartErr"), was = m.hidden; m.textContent = t || ""; m.hidden = !t; if (was !== m.hidden) layout(); }
 function priceText(noOff){ var f = ourForm(), id = f && +f.querySelector("[name=id]").value, v = (window.productVariants || []).find(function(x){ return x.id === id; }); if (!v) return ""; v = { price: v.price - (noOff !== true && eligible() ? CFG.second.off * 100 : 0) };
   if (window.Shopify && Shopify.currency && Shopify.currency.active !== "ILS" && Shopify.formatMoney) return Shopify.formatMoney(v.price); return (v.price / 100).toLocaleString("he-IL", { maximumFractionDigits: 2 }) + " ₪"; }
-function buyLabel(b){ var p = priceText(); b.textContent = ""; var a = document.createElement("span"); a.textContent = "הוספה לעגלה"; b.appendChild(a); if (p) { b.appendChild(document.createTextNode(" ")); var d = document.createElement("s"), e = document.createElement("em"); d.textContent = "•"; e.textContent = p; b.appendChild(d); b.appendChild(document.createTextNode(" ")); b.appendChild(e); } }
+function buyLabel(b){ if (editId) { b.textContent = "שמירת השינויים בעגלה"; return; } var p = priceText(); b.textContent = ""; var a = document.createElement("span"); a.textContent = "הוספה לעגלה"; b.appendChild(a); if (p) { b.appendChild(document.createTextNode(" ")); var d = document.createElement("s"), e = document.createElement("em"); d.textContent = "•"; e.textContent = p; b.appendChild(d); b.appendChild(document.createTextNode(" ")); b.appendChild(e); } }
 function refresh(){ var end = fromEnd && step < 5 && complete(), have = haveN(), n = $("seNext");
   n.textContent = end ? "חזרה לחולצה המוכנה" : step === 4 ? "לראות את החולצה המוכנה" : "הבא: " + (STEPS[step] || ""); n.classList.toggle("wait", lacks(step) > 0);
   $("sxUpT").textContent = have ? "הוספת עוד " + (st.count - have === 1 ? "תמונה אחת" : (st.count - have) + " תמונות") : "הוספת תמונות מהטלפון"; $("seUp").hidden = have === st.count;
@@ -71,8 +71,8 @@ function goStep(n){ step = Math.max(1, Math.min(5, n)); if (step === 5) fromEnd 
   $("sxNum").textContent = "שלב " + step + " מתוך 5"; $("sxName").textContent = " · " + STEPS[step - 1];
   Array.prototype.forEach.call(prog.children, function(b, i){ b.className = i + 1 < step ? "d" : i + 1 === step ? "c" : ""; b.tabIndex = i + 1 < step ? 0 : -1; if (i + 1 === step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
   document.querySelectorAll("#cgse section").forEach(function(p){ p.hidden = +p.dataset.s !== step; }); $("sxPanel").scrollTop = 0;
-  $("sxSize2").hidden = !(eligible() && $("sxSize2").querySelector("button")); $("sePrev").hidden = step === 1; $("seNext").hidden = step === 5; $("seAdd").hidden = step !== 5; $("seCartErr").hidden = true;
-  if (step === 5) { buyLabel($("seAdd")); var sz = sizeNow(); $("sxFin").textContent = (sz ? "מידה " + sz + " · " : "") + "רוצים לתקן משהו? לוחצים וחוזרים לשלב"; schedulePrep(); }
+  $("sxSize2").hidden = true; $("sxChg").setAttribute("aria-expanded", "false"); $("sePrev").hidden = step === 1; $("seNext").hidden = step === 5; $("seAdd").hidden = step !== 5; $("seCartErr").hidden = true;
+  if (step === 5) { buyLabel($("seAdd")); var sz = sizeNow(); $("sxFin").textContent = sz ? "מידה " + sz + " ·" : ""; $("sxChg").hidden = !sz; moreOffer(); schedulePrep(); }
   $("sxZoom").hidden = step === 3 || step === 4; if (step === 2) renderSlots(); refresh(); setView("tee"); }
 $("sePrev").onclick = function(){ goStep(step - 1); };
 $("seNext").onclick = function(){ var m = lacks(step);
@@ -83,10 +83,10 @@ document.querySelectorAll("#cgse [data-go]").forEach(function(b){ b.onclick = fu
 /* ---------- texts ---------- */
 function clean(v){ return v.replace(/[’‘]/g, "'").replace(/[^A-Za-z0-9 &!?'.,\-♥]/g, "").replace(/\s{2,}/g, " ").toUpperCase(); }
 function bind(id, key, cid){ var el = $(id); el.value = st[key]; var cnt = function(){ $(cid).textContent = el.value.length + "/" + el.maxLength; };
-  el.addEventListener("input", function(e){ if (e.isComposing) return; var raw = el.value, v = clean(raw); if (v !== raw) { el.value = v; } st[key] = v; cnt(); el.classList.remove("bad"); msg(/[\u0590-\u05ff]/.test(raw) ? "ההדפס באנגלית: כותבים באותיות באנגלית" : ""); persist(); render(); });
+  el.addEventListener("input", function(e){ if (e.isComposing) return; var raw = el.value, v = clean(raw); if (v !== raw) { el.value = v; } st[key] = v; cnt(); el.classList.remove("bad"); msg(/[\u0590-\u05ff]/.test(raw) ? "ההדפס באנגלית: כותבים באותיות באנגלית" : ""); persist(); saveDraft(); render(); });
   el.addEventListener("compositionend", function(){ el.dispatchEvent(new Event("input")); }); cnt(); }
 bind("seTitle", "title", "seCTitle"); bind("seName", "name", "seCName"); bind("seD1", "d1", "seCD1"); bind("seD2", "d2", "seCD2");
-$("seDate").max = new Date().getFullYear() + 1 + "-12-31"; $("seDate").value = st.date; ["input", "change"].forEach(function(n){ $("seDate").addEventListener(n, function(){ st.date = this.value; this.classList.remove("bad"); msg(""); persist(); render(); }); });
+$("seDate").max = new Date().getFullYear() + 1 + "-12-31"; $("seDate").value = st.date; ["input", "change"].forEach(function(n){ $("seDate").addEventListener(n, function(){ st.date = this.value; this.classList.remove("bad"); msg(""); persist(); saveDraft(); render(); }); });
 $("seDate").addEventListener("click", function(){ try { if (this.showPicker && !/iP(hone|ad)/.test(navigator.userAgent)) this.showPicker(); } catch (e) {} });
 document.querySelectorAll("#seChips button").forEach(function(b){ b.onclick = function(){ $("seTitle").value = b.textContent; $("seTitle").dispatchEvent(new Event("input")); }; });
 var dedEl = $("seD1"); [$("seD1"), $("seD2")].forEach(function(x){ x.addEventListener("focus", function(){ dedEl = x; }); });
@@ -113,6 +113,7 @@ function renderSlots(){ var box = $("seSlots"), cs = cells(st.count); box.innerH
     b.setAttribute("aria-label", p ? "תמונה " + (i + 1) + (low ? ", איכות נמוכה" : "") : "הוספת תמונה " + (i + 1)); if (p) b.setAttribute("aria-pressed", String(pick === i)); b.style.aspectRatio = cs[i].w + "/" + cs[i].h;
     if (p) { b.appendChild(thumb(p, cs[i])); var n = document.createElement("b"); n.textContent = i + 1; b.appendChild(n); if (low) { var w = document.createElement("span"); w.className = "w"; w.textContent = "איכות נמוכה"; b.appendChild(w); } } else b.appendChild(document.createTextNode("+"));
     b.onclick = function(){ tapSlot(i); }; box.appendChild(b); })(i);
+  saveDraft();
   document.querySelectorAll("#cgse [data-count]").forEach(function(b){ b.setAttribute("aria-pressed", String(+b.dataset.count === st.count)); });
   if (isOpen()) { var id = designId(); st.photos.slice(0, st.count).forEach(function(p){ if (p) photoUpload(p, id); }); } }
 document.querySelectorAll("#cgse [data-count]").forEach(function(b){ b.onclick = function(){ st.count = +b.dataset.count; persist(); renderSlots(); render(); }; });
