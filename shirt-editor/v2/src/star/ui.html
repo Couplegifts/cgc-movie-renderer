@@ -1,0 +1,42 @@
+<div class="sx-buy" id="seCard" hidden>
+  <div class="sx-card">
+    <div class="sx-start" id="sxStart"><div class="sx-shirt" aria-hidden="true"><canvas id="sxS0" width="400" height="566"></canvas></div><div class="sx-start-t"><strong>השמיים שלכם, בדיוק ברגע הזה</strong><span>בוחרים תאריך, עיר ומשפט, ורואים את המפה לפני שמזמינים. A4 במסגרת שחורה או לבנה</span></div></div>
+    <div class="sx-ready" id="sxReady" hidden><canvas id="seMini" aria-hidden="true"></canvas><div><strong id="seCardT"></strong><button type="button" id="sxEdit">עריכת העיצוב</button></div></div>
+    <button type="button" class="sx-cta" id="seOpen">להתחיל לעצב את המפה</button>
+    <a class="sx-tocart" id="sxToCart" href="/cart" hidden>למעבר לעגלה</a>
+  </div>
+</div>
+<div id="cgse" class="cgst" role="dialog" aria-modal="true" aria-label="עיצוב מפת הכוכבים">
+  <div class="sx-head">
+    <div class="sx-top"><span class="sx-st" aria-live="polite"><b id="sxNum"></b><span id="sxName"></span></span><button type="button" id="seClose" aria-label="סגירה">{X}</button></div>
+    <div class="sx-prog" id="sxProg"></div>
+  </div>
+  <div class="sx-stage" id="sxStage">
+    <div class="sx-tee" id="seShirt"><canvas id="seCv" role="img" aria-label="מפת הכוכבים שלכם"></canvas></div>
+    <button type="button" class="sx-zoom" id="sxZoom" aria-label="הגדלת המפה">{Z}</button>
+  </div>
+  <div class="sx-panel" id="sxPanel">
+    <section data-s="1"><div class="sx-q"><h2>מתי ואיפה זה קרה?</h2></div>
+      <div class="sx-row"><label class="sx-f" style="flex:1.5"><span>התאריך</span><span class="sx-date e"><input type="date" id="stDate" min="1900-01-01" max="2100-12-31"><u>בחירת תאריך</u></span></label>
+      <label class="sx-f"><span>השעה <i>לא חובה</i></span><span class="sx-date e"><input type="time" id="stTime"><u>21:00</u></span></label></div>
+      <div class="sx-f"><label for="stCity">העיר</label><div class="st-cb"><input type="text" id="stCity" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="מתחילים להקליד, למשל: חיפה" role="combobox" aria-expanded="false" aria-controls="stList" aria-autocomplete="list"><ul id="stList" role="listbox" hidden></ul></div></div>
+      <p class="st-ok" id="stOk" role="status" hidden></p>
+      <label class="sx-f"><span>שם המקום או הרחוב <i>לא חובה, יודפס על המפה</i></span><input type="text" id="stPlace" maxlength="34" autocomplete="off" enterkeyhint="done" placeholder="למשל: החוף שלנו"></label>
+      <p class="sx-hint">זוכרים את השעה? היא משנה את השמיים. בלי שעה נצייר את 21:00.</p></section>
+    <section data-s="2" hidden><div class="sx-fl">העיצוב</div><div class="st-des" id="stDes" role="group" aria-label="העיצוב"></div>
+      <label class="sx-f"><span>המשפט<em id="stCText"></em></span><input type="text" id="stText" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="כתבו משפט, או בחרו הצעה"></label>
+      <div class="sx-chips" id="stSug"></div>
+      <label class="sx-f"><span>השמות שלכם<em id="stCNames"></em></span><input type="text" id="stNames" maxlength="34" autocomplete="off" enterkeyhint="done" placeholder="למשל: נועה ואיתי"></label>
+      <div class="sx-fl">הפונט של המשפט</div><div class="sx-chips sx-fonts" id="stFonts" role="group" aria-label="הפונט של המשפט"></div>
+      <div class="sx-fl">מה עוד יופיע למטה?</div><div class="st-tg" id="stTg" role="group" aria-label="מה עוד יופיע למטה"></div></section>
+    <section data-s="3" hidden><div class="sx-q"><h2>המפה שלכם מוכנה</h2><p>גודל A4, מגיעה בתוך מסגרת</p></div>
+      <div class="sx-fl">צבע המסגרת</div><div class="st-fr" id="stFr" role="group" aria-label="צבע המסגרת"><button type="button" data-f="0"><i></i>שחורה</button><button type="button" data-f="1"><i class="w"></i>לבנה</button></div>
+      <p class="sx-chg"><b>לא אהבתם משהו?</b> לחצו כאן, חזרו לערוך ושנו מה שתרצו:</p>
+      <div class="sx-eds"><button type="button" data-go="1">עריכת הרגע</button><button type="button" data-go="2">עריכת העיצוב והטקסט</button></div>
+      <p class="sx-hint">צריכים עזרה? <a class="se-walink" href="#" target="_blank" rel="noopener">כתבו לנו בוואטסאפ</a></p></section>
+  </div>
+  <div class="sx-foot"><div class="sx-msg" id="seCartErr" role="status" hidden></div>
+    <div class="sx-btns"><button type="button" class="sx-back" id="sePrev">חזרה</button><button type="button" class="sx-next" id="seNext"></button><button type="button" class="sx-next" id="seAdd" hidden></button></div></div>
+</div>
+<div class="sx-view" id="sxView" hidden role="dialog" aria-modal="true" aria-label="המפה מקרוב"><div class="vb" id="sxVB"><div class="vi" id="sxVI"></div></div><div class="vt"><span>מגדילים בשתי אצבעות או בלחיצה</span><button type="button" id="sxVX">סגירה<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></div>
+<div class="sx-modal" id="seBusy" hidden role="alertdialog" aria-live="polite"><div class="sx-spin"></div><div class="t">שומרים את העיצוב שלכם</div><div class="s" id="seBusyS"></div></div>
