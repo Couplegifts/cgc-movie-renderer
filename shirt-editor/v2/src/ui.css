@@ -149,3 +149,4 @@ html.se-lock,html.se-lock body{overflow:hidden!important}
 @media (max-width:350px){.sx-shirt{width:140px}.sx-start-t strong{font-size:18px}.sx-pair img{width:66px}}
 @media (prefers-reduced-motion:reduce){.sx-shirt i{animation:none}}
 .sx-shirt i:nth-of-type(1){clip-path:inset(25.03% 58.66% 59.00% 26.62%);animation-delay:0.00s}.sx-shirt i:nth-of-type(2){clip-path:inset(25.03% 43.94% 59.00% 41.34%);animation-delay:0.45s}.sx-shirt i:nth-of-type(3){clip-path:inset(25.03% 29.22% 59.00% 56.06%);animation-delay:0.90s}.sx-shirt i:nth-of-type(4){clip-path:inset(41.00% 58.66% 43.02% 26.62%);animation-delay:1.35s}.sx-shirt i:nth-of-type(5){clip-path:inset(41.00% 43.94% 43.02% 41.34%);animation-delay:1.80s}.sx-shirt i:nth-of-type(6){clip-path:inset(41.00% 29.22% 43.02% 56.06%);animation-delay:2.25s}
+.sx-pair b{color:#3b7a4e;font-weight:700}

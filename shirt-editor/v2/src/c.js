@@ -21,7 +21,7 @@ function drawMini(){ if (mraf) return; mraf = requestAnimationFrame(function(){ 
   $("seCardT").textContent = added ? "✓ החולצה בעגלה" : "העיצוב שלכם מוכן";
   if (done) { var p = shirtPic(276); if (p) { mini.width = p.width; mini.height = p.height; mini.getContext("2d").drawImage(p, 0, 0); } }
   if (added && !editId) cta.textContent = "לעצב עוד חולצה" + (more ? " ב־" + priceText() : ""); else if (done) buyLabel(cta); else cta.textContent = st.photos.some(Boolean) ? "להמשיך לעצב את החולצה" : more ? "לעצב חולצה שנייה ב־" + priceText() : "להתחיל לעצב את החולצה";
-  offer(); $("sxPair").hidden = done || added || more || !!editId || !CFG.second || !priceText(true); if (!$("sxPair").hidden) { $("sxOffer").hidden = true; $("sxPairT").textContent = "שתיים ב־" + pairText(CFG.second.off) + " במקום " + pairText(0); } }); }
+  offer(); $("sxPair").hidden = done || added || more || !!editId || !CFG.second || !priceText(true); if (!$("sxPair").hidden) { $("sxOffer").hidden = true; $("sxPairT").innerHTML = "שתיים ב־<b>" + esc(pairText(CFG.second.off)) + "</b> במקום " + esc(pairText(0)); } }); }
 /* ---------- a second shirt for less: the discount itself is a Shopify automatic discount, here it is only shown ---------- */
 var added = false, inCart = 0;
 function eligible(){ return !!(CFG.second && (inCart - (editId ? 1 : 0)) % 2 === 1); }
