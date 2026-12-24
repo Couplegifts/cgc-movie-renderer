@@ -4,15 +4,18 @@ var CFG = window.CGSE_CFG, WK = "https://cgc-shirts.gifts-for-couple-collection.
 /* the poster: 1414 x 2000 is the template (A4); the print file itself is made on the server from the saved design */
 var PW = 2480, PH = 3508, DW = 1414, DH = 2000, PHOTO_H = 1775, MAXSRC = 2400, LAYOUTS = { 5: 1 };
 var CELLS = [[0, 0, DW, PHOTO_H], [1050, 1620, 282, 324], [733, 1620, 282, 324], [404, 1620, 282, 324], [73, 1620, 282, 324]].map(function(r){ return { x: r[0], y: r[1], w: r[2], h: r[3] }; });
-var TITLE = { right: 1342, dy: -228, maxW: 760, size: 150, min: 70 }, SYN = { right: 1338, bottom: 1425, line: 40, size: 27, maxW: 880, maxLines: 6 }, SPR = { top10: [830, -200], match: [1020, -88] };
-var FT = "'CGP-Title', 'Heebo', sans-serif", FB = "'Heebo', sans-serif";
+var TITLE = { right: 1342, dy: -228, min: 60 }, SYN = { right: 1338, bottom: 1425, line: 40, size: 27, maxW: 1264, maxLines: 6 }, SPR = { top10: [830, -200], match: [1020, -88] };
+/* the fonts a customer can pick for the title: name, weight, biggest size, widest line, slant */
+var FONTS = [["כתב יד", "CGP-Title", 700, 150, 900, .18], ["מודגש", "Secular One", 400, 132, 1000, 0], ["קולנוע", "Karantina", 700, 205, 1000, 0], ["קלאסי", "Frank Ruhl Libre", 900, 138, 1000, 0], ["עגול", "Rubik", 900, 124, 1000, 0], ["דק", "Amatic SC", 700, 190, 1000, 0], ["רטרו", "Suez One", 400, 128, 1000, 0]];
+function fontCss(f, z){ return f[2] + " " + z + "px '" + f[1] + "', 'Heebo', sans-serif"; }
+var FB = "'Heebo', sans-serif";
 var TITLES = ["הנצח מתחיל איתך", "הסיפור שלנו", "רק את ואני", "לנצח שלך", "אהבה ממבט ראשון"];
 var SYNS = ["הסרט מספר על שני אנשים שנפגשו ברגע אחד קטן, והפכו אותו לסיפור של חיים שלמים. בין צחוקים, טיולים והרגעים הקטנים של היום־יום, הם מגלים שהדבר הכי יפה שקרה להם – זה אחד את השנייה.",
   "הם הכירו במקרה, ומאז כל יום הוא פרק חדש בסדרה הכי אהובה שלהם. מסע של צחוק, הרפתקאות ואהבה – עם הרבה פרקים שעוד לא נכתבו.",
   "סיפור אהבה מרגש על שניים שבחרו זה בזו שוב ושוב. בין רגעים גדולים לקטנים, הם מוכיחים שהאהבה האמיתית היא זו שגדלה עם הזמן."];
-var st = { title: TITLES[0], name: SYNS[0], count: 5, photos: [] }, KEY = "cgse-poster-v1";
-try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv) ["title", "name"].forEach(function(k){ if (sv[k]) st[k] = sv[k]; }); } catch (e) {}
-function persist(){ try { localStorage.setItem(KEY, JSON.stringify({ title: st.title, name: st.name })); } catch (e) {} }
+var st = { title: TITLES[0], name: SYNS[0], font: 0, count: 5, photos: [] }, KEY = "cgse-poster-v1";
+try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv) { ["title", "name"].forEach(function(k){ if (sv[k]) st[k] = sv[k]; }); if (FONTS[sv.font]) st.font = sv.font; } } catch (e) {}
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify({ title: st.title, name: st.name, font: st.font })); } catch (e) {} }
 var $ = function(id){ return document.getElementById(id); };
 var cv = $("seCv"), ed = $("cgse"), ctx = document.createElement("canvas").getContext("2d");
 function cells(){ return CELLS; }
@@ -37,7 +40,7 @@ function drawDesign(c, k, opt, S){ S = S || st; c.save(); c.setTransform(1, 0, 0
   c.save(); c.font = "400 " + SYN.size * k + "px " + FB; var lines = wrap(c, S.name, SYN.maxW * k).slice(0, SYN.maxLines), top = SYN.bottom - lines.length * SYN.line; c.restore();
   ["top10", "match"].forEach(function(n){ var a = ART[n], q = SPR[n]; if (a) c.drawImage(a, q[0] * k, (top + q[1]) * k, a.width * k, a.height * k); });
   c.save(); c.direction = "rtl"; c.textAlign = "right"; c.textBaseline = "alphabetic"; var t = (S.title || "").trim();
-  if (t) { var z = TITLE.size; c.font = "700 " + z * k + "px " + FT; while (c.measureText(t).width > TITLE.maxW * k && z > TITLE.min) { z -= 2; c.font = "700 " + z * k + "px " + FT; }
-    c.save(); c.translate(TITLE.right * k, (top + TITLE.dy) * k); c.transform(1, 0, -.18, 1, 0, 0); c.shadowColor = "rgba(0,0,0,.55)"; c.shadowBlur = 16 * k; c.shadowOffsetY = 4 * k; c.fillStyle = "#fff"; c.fillText(t, 0, 0); c.restore(); }
+  if (t) { var f = FONTS[S.font || 0], z = f[3]; c.font = fontCss(f, z * k); while (c.measureText(t).width > f[4] * k && z > TITLE.min) { z -= 2; c.font = fontCss(f, z * k); }
+    c.save(); c.translate(TITLE.right * k, (top + TITLE.dy) * k); c.transform(1, 0, -f[5], 1, 0, 0); c.shadowColor = "rgba(0,0,0,.55)"; c.shadowBlur = 16 * k; c.shadowOffsetY = 4 * k; c.fillStyle = "#fff"; c.fillText(t, 0, 0); c.restore(); }
   c.font = "400 " + SYN.size * k + "px " + FB; c.fillStyle = "#fff"; c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 6 * k; lines.forEach(function(l, i){ c.fillText(l, SYN.right * k, (top + SYN.size + i * SYN.line) * k); }); c.restore();
   if (opt.mark) { c.save(); c.translate(DW / 2 * k, DH / 2 * k); c.rotate(-Math.PI / 6); c.font = "700 " + 46 * k + "px " + FB; c.textAlign = "center"; c.fillStyle = "rgba(255,255,255,.22)"; for (var y = -1500; y <= 1500; y += 230) for (var x = -1400; x <= 1400; x += 700) c.fillText("תצוגה מקדימה · Couple Gift Collection", (x + ((y / 230) % 2 ? 350 : 0)) * k, y * k); c.restore(); } }
