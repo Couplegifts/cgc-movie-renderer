@@ -1,0 +1,82 @@
+var raf = 0, shirtMode = false, step = 0;
+function render(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0;
+  var w = Math.round((cv.clientWidth || 340) * Math.min(window.devicePixelRatio || 1, 2)), h = Math.round(w * DH / DW);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  drawDesign(ctx, w / DW, { bg: !shirtMode, preview: true }); refreshChecks(); }); }
+function setView(sh){ shirtMode = sh; $("seVD").setAttribute("aria-pressed", String(!sh)); $("seVS").setAttribute("aria-pressed", String(sh));
+  $("seStD").hidden = sh; $("seStS").hidden = !sh; (sh ? $("seShirt") : $("seStD")).appendChild(cv);
+  $("seHint").textContent = sh ? "כך זה ייראה על חולצה שחורה" : "לחיצה על משבצת פותחת את התמונה שלה"; render(); }
+$("seVD").onclick = function(){ setView(false); }; $("seVS").onclick = function(){ setView(true); };
+window.addEventListener("resize", render);
+function goStep(n){ step = Math.max(0, Math.min(3, n));
+  document.querySelectorAll("#cgse .se-tab").forEach(function(t){ t.setAttribute("aria-selected", String(+t.dataset.step === step)); });
+  document.querySelectorAll("#cgse .se-step").forEach(function(p){ p.hidden = +p.dataset.panel !== step; });
+  $("sePrev").hidden = step === 0; $("seNext").hidden = step === 3; setView(step === 3); refreshChecks(); }
+document.querySelectorAll("#cgse .se-tab").forEach(function(t){ t.onclick = function(){ goStep(+t.dataset.step); }; });
+$("sePrev").onclick = function(){ goStep(step - 1); }; $("seNext").onclick = function(){ goStep(step + 1); };
+function clean(v){ return v.replace(/[^A-Za-z0-9 &!?'.,\-♥]/g, "").replace(/\s{2,}/g, " ").toUpperCase(); }
+function bind(id, key, cid){ var el = $(id); el.value = st[key];
+  var up = function(){ var v = clean(el.value); if (v !== el.value) el.value = v; st[key] = v; $(cid).textContent = v.length + "/" + el.maxLength; persist(); render(); };
+  el.addEventListener("input", up); $(cid).textContent = el.value.length + "/" + el.maxLength; }
+bind("seTitle", "title", "seCTitle"); bind("seName", "name", "seCName"); bind("seD1", "d1", "seCD1"); bind("seD2", "d2", "seCD2");
+$("seDate").value = st.date; $("seDate").addEventListener("input", function(){ st.date = this.value; persist(); render(); });
+document.querySelectorAll("#seChips .se-chip").forEach(function(b){ b.onclick = function(){ $("seTitle").value = b.textContent; $("seTitle").dispatchEvent(new Event("input")); }; });
+$("seHeart").onclick = function(){ var el = $("seD1"); if (el.value.length < el.maxLength) { el.value = (el.value.trim() + " ♥").trim(); el.dispatchEvent(new Event("input")); } };
+function loadFile(f){ return new Promise(function(res, rej){ var url = URL.createObjectURL(f), im = new Image();
+  im.onload = function(){ var s = Math.min(1, MAXSRC / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(im.naturalWidth * s)); c.height = Math.max(1, Math.round(im.naturalHeight * s));
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    c.toBlob(function(bl){ res({ src: c, w: c.width, h: c.height, ow: im.naturalWidth, oh: im.naturalHeight, z: 1, cx: c.width / 2, cy: c.height / 2, thumb: bl ? URL.createObjectURL(bl) : "" }); }, "image/jpeg", 0.7); };
+  im.onerror = function(){ URL.revokeObjectURL(url); rej(f.name); }; im.src = url; }); }
+function showMsg(t, err){ var m = $("sePhotoMsg"); m.hidden = !t; m.textContent = t || ""; m.classList.toggle("err", !!err); }
+$("seUp").onclick = function(){ $("seFiles").click(); };
+$("seFiles").onchange = function(){ var list = Array.prototype.slice.call(this.files || []); this.value = ""; if (!list.length) return; showMsg("מעבדים את התמונות…");
+  Promise.all(list.map(function(f){ return loadFile(f).catch(function(){ return null; }); })).then(function(out){
+    var bad = out.filter(function(x){ return !x; }).length, extra = 0;
+    out.filter(Boolean).forEach(function(p){ var at = -1; for (var i = 0; i < st.count; i++) if (!st.photos[i]) { at = i; break; } if (at < 0) { extra++; return; } st.photos[at] = p; });
+    var parts = []; if (bad) parts.push(bad + " קבצים לא נפתחו. נסו JPG או PNG."); if (extra) parts.push(extra + " תמונות לא נכנסו כי כל המשבצות מלאות.");
+    showMsg(parts.join(" "), parts.length > 0); renderSlots(); render(); }); };
+var oneT = -1;
+$("seOne").onchange = function(){ var f = this.files && this.files[0]; this.value = ""; if (!f || oneT < 0) return; var idx = oneT;
+  loadFile(f).then(function(p){ st.photos[idx] = p; renderSlots(); render(); if (!$("seCrop").hidden) openCrop(idx); }).catch(function(){ showMsg("הקובץ לא נפתח. נסו JPG או PNG.", true); }); };
+function renderSlots(){ var box = $("seSlots"), cs = cells(st.count), have = 0; box.innerHTML = ""; box.classList.toggle("c2", st.count === 4);
+  for (var i = 0; i < st.count; i++) (function(i){ var p = st.photos[i], b = document.createElement("button"); b.type = "button"; b.className = "se-slot";
+    b.setAttribute("aria-label", p ? "תמונה " + (i + 1) : "הוספת תמונה " + (i + 1));
+    if (p) { have++; var im = document.createElement("img"); im.alt = ""; im.src = p.thumb; b.appendChild(im);
+      if (upscale(p, cs[i]) > 2) { var w = document.createElement("span"); w.className = "w"; w.textContent = "איכות נמוכה"; b.appendChild(w); } }
+    else b.appendChild(document.createTextNode("+"));
+    var n = document.createElement("b"); n.textContent = i + 1; b.appendChild(n);
+    b.onclick = function(){ if (st.photos[i]) openCrop(i); else { oneT = i; $("seOne").click(); } }; box.appendChild(b); })(i);
+  $("seSlotMeta").textContent = "נבחרו " + have + " מתוך " + st.count;
+  document.querySelectorAll("#cgse [data-count]").forEach(function(b){ b.setAttribute("aria-pressed", String(+b.dataset.count === st.count)); }); }
+document.querySelectorAll("#cgse [data-count]").forEach(function(b){ b.onclick = function(){ st.count = +b.dataset.count; persist(); renderSlots(); render(); }; });
+var cur = -1, ccv = $("seCropCv"), cctx = ccv.getContext("2d"), ptrs = {}, lastD = 0;
+document.body.appendChild($("seCrop")); document.body.appendChild($("seBusy"));
+function openCrop(i){ cur = i; var cell = cells(st.count)[i], p = st.photos[i];
+  var sc = Math.min((window.innerWidth - 40) / cell.w, Math.min(window.innerHeight * 0.5, 520) / cell.h, 520 / cell.w);
+  ccv.style.width = Math.round(cell.w * sc) + "px"; ccv.style.height = Math.round(cell.h * sc) + "px";
+  var dpr = Math.min(window.devicePixelRatio || 1, 2); ccv.width = Math.round(cell.w * sc * dpr); ccv.height = Math.round(cell.h * sc * dpr);
+  $("seZoom").value = p.z; $("seCropT").textContent = "תמונה " + (i + 1) + " מתוך " + st.count; $("seMvP").disabled = i === 0; $("seMvN").disabled = i === st.count - 1;
+  $("seCrop").hidden = false; drawCrop(); }
+function drawCrop(){ var p = st.photos[cur]; if (!p) return; var W = ccv.width, H = ccv.height, s = clampP(p, W, H);
+  cctx.clearRect(0, 0, W, H); cctx.drawImage(p.src, W / 2 - p.cx * s, H / 2 - p.cy * s, p.w * s, p.h * s);
+  $("seCropW").textContent = upscale(p, cells(st.count)[cur]) > 2 ? "התמונה קטנה מדי לזום הזה ועלולה לצאת מטושטשת" : ""; }
+function zoomTo(z){ var p = st.photos[cur]; p.z = Math.min(4, Math.max(1, z)); $("seZoom").value = p.z; drawCrop(); render(); }
+ccv.addEventListener("pointerdown", function(e){ ccv.setPointerCapture(e.pointerId); ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; lastD = 0; });
+ccv.addEventListener("pointermove", function(e){ var o = ptrs[e.pointerId]; if (!o) return; var ids = Object.keys(ptrs);
+  if (ids.length === 1) { var p = st.photos[cur], dpr = ccv.width / ccv.clientWidth, s = clampP(p, ccv.width, ccv.height);
+    p.cx -= (e.clientX - o.x) * dpr / s; p.cy -= (e.clientY - o.y) * dpr / s; drawCrop(); render(); }
+  ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+  if (ids.length >= 2) { var a = ptrs[ids[0]], b = ptrs[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y); if (lastD) zoomTo(st.photos[cur].z * d / lastD); lastD = d; } });
+function up(e){ delete ptrs[e.pointerId]; lastD = 0; } ccv.addEventListener("pointerup", up); ccv.addEventListener("pointercancel", up);
+ccv.addEventListener("wheel", function(e){ e.preventDefault(); zoomTo(st.photos[cur].z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
+$("seZoom").addEventListener("input", function(){ zoomTo(+this.value); });
+function swap(d){ var j = cur + d; if (j < 0 || j >= st.count) return; var t = st.photos[j]; st.photos[j] = st.photos[cur]; st.photos[cur] = t; renderSlots(); render(); openCrop(j); }
+$("seMvP").onclick = function(){ swap(-1); }; $("seMvN").onclick = function(){ swap(1); };
+$("seRep").onclick = function(){ oneT = cur; $("seOne").click(); };
+$("seDel").onclick = function(){ st.photos[cur] = null; $("seCrop").hidden = true; renderSlots(); render(); };
+$("seDone").onclick = function(){ $("seCrop").hidden = true; renderSlots(); };
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !$("seCrop").hidden) { $("seCrop").hidden = true; renderSlots(); } });
+cv.addEventListener("click", function(e){ if (shirtMode) return; var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * DW, y = (e.clientY - r.top) / r.height * DH, cs = cells(st.count);
+  for (var i = 0; i < cs.length; i++) { var c = cs[i]; if (x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h) { if (step !== 0) goStep(0); if (st.photos[i]) openCrop(i); else { oneT = i; $("seOne").click(); } return; } }
+  goStep(y < LY.grid.y ? 1 : 2); });

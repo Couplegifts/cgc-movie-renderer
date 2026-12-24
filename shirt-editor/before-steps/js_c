@@ -1,0 +1,126 @@
+var W = "https://cgc-shirts.gifts-for-couple-collection.workers.dev";
+function problems(){ var have = 0; for (var i = 0; i < st.count; i++) if (st.photos[i]) have++;
+  return [[have === st.count, have === st.count ? st.count + " תמונות" : "חסרות " + (st.count - have) + " תמונות", 0], [!!st.title.trim(), "כותרת", 1], [!!st.name.trim(), "שם", 2], [!!st.date, "תאריך", 2]]; }
+function complete(){ return problems().every(function(it){ return it[0]; }); }
+function refreshChecks(){ var ul = $("seChecks"), list = problems(); ul.innerHTML = "";
+  if (complete() && $("seCartErr").textContent.indexOf("כדי") === 0) $("seCartErr").hidden = true;
+  list.forEach(function(it){ var li = document.createElement("li"); li.textContent = it[1]; if (!it[0]) li.className = "no"; ul.appendChild(li); });
+  document.querySelectorAll("#cgse .se-tab").forEach(function(t){ var s = +t.dataset.step, ok = s === 0 ? list[0][0] : s === 1 ? list[1][0] : s === 2 ? list[2][0] && list[3][0] : false; t.classList.toggle("done", ok && s !== step); }); }
+var STEPN = ["תמונות", "כותרת", "פרטים", "סיום"];
+function waHref(){ var have = 0; for (var i = 0; i < st.count; i++) if (st.photos[i]) have++;
+  return "https://wa.me/" + CFG.whatsapp + "?text=" + encodeURIComponent("היי, אני מעצב/ת חולצת זוג באתר ואשמח לעזרה.\nכותרת: " + (st.title || "-") + " · שם: " + (st.name || "-") + " · תמונות: " + have + "/" + st.count + " · שלב: " + STEPN[step]); }
+function refreshWa(){ var h = waHref(); document.querySelectorAll(".se-walink").forEach(function(a){ a.href = h; }); }
+document.addEventListener("pointerdown", function(e){ if (e.target.closest && e.target.closest(".se-walink")) refreshWa(); }, true);
+document.addEventListener("focusin", function(e){ if (e.target.closest && e.target.closest(".se-walink")) refreshWa(); });
+refreshWa();
+var ed = $("cgse"), card = $("seCard"), mini = $("seMini"), mctx = mini.getContext("2d"), mraf = 0;
+/* place the design card (and the inline editor) after the size choice, right above add to cart */
+(function(){ var pf = Array.prototype.find.call(document.querySelectorAll("form"), isOurForm), btn = pf && pf.querySelector("[name=add]"), row = btn && (btn.closest(".d-flex") || btn);
+  if (row && row.parentNode) { row.parentNode.insertBefore(card, row); row.parentNode.insertBefore(ed, row); } })();
+ed.addEventListener("keydown", function(e){ if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); e.target.blur(); } });
+var bar = document.createElement("div"); bar.className = "se-top";
+bar.innerHTML = '<strong>עיצוב החולצה</strong><button type="button" class="se-x" id="seClose">סגירה ✕</button>';
+ed.insertBefore(bar, ed.firstChild);
+function isOpen(){ return ed.classList.contains("se-show"); }
+function openEd(stepN){ var full = window.matchMedia("(max-width: 767px)").matches;
+  ed.classList.add("se-show"); ed.classList.toggle("se-full", full); card.hidden = true;
+  if (full) { document.documentElement.classList.add("se-lock"); ed.scrollTop = 0; }
+  if (stepN != null) goStep(stepN); else render();
+  if (!full) ed.scrollIntoView({ behavior: "smooth", block: "start" }); }
+function closeEd(noPrep){ ed.classList.remove("se-show", "se-full"); document.documentElement.classList.remove("se-lock"); card.hidden = false; drawMini(); if (!noPrep) schedulePrep(); }
+function started(){ return !!(st.name || st.date || st.photos.some(Boolean)); }
+function drawMini(){ if (mraf) return; mraf = requestAnimationFrame(function(){ mraf = 0;
+  if (!card.hidden) { var w = Math.round((mini.clientWidth || 92) * Math.min(window.devicePixelRatio || 1, 2)), h = Math.round(w * DH / DW);
+    if (mini.width !== w || mini.height !== h) { mini.width = w; mini.height = h; } drawDesign(mctx, w / DW, { bg: true, preview: true }); }
+  var done = complete(); card.classList.toggle("done", done);
+  $("seCardT").textContent = done ? "העיצוב שלכם מוכן ✓" : "עצבו את החולצה שלכם";
+  $("seCardS").textContent = done ? "אפשר להוסיף לעגלה" : "4 עד 9 תמונות, כותרת ותאריך · בערך 2 דקות";
+  $("seOpen").textContent = done ? "עריכת העיצוב" : started() ? "המשך עיצוב" : "עצבו את החולצה"; }); }
+var baseRender = render; render = function(){ baseRender(); drawMini(); };
+var baseGo = goStep; goStep = function(n){ baseGo(n); if (step === 3) schedulePrep(); };
+$("seOpen").onclick = function(){ openEd(); }; mini.onclick = function(){ openEd(); }; $("seClose").onclick = function(){ closeEd(); };
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && isOpen() && ed.classList.contains("se-full") && $("seCrop").hidden) closeEd(); });
+var CRC = (function(){ var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u){ var c = 0xffffffff; for (var i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function withDpi(buf, dpi){ var u = new Uint8Array(buf), p = 8;
+  while (p < u.length) { var len = (u[p] << 24 | u[p + 1] << 16 | u[p + 2] << 8 | u[p + 3]) >>> 0, ty = String.fromCharCode(u[p + 4], u[p + 5], u[p + 6], u[p + 7]); if (ty === "pHYs") return u; if (ty === "IDAT") break; p += 12 + len; }
+  var ppm = Math.round(dpi / 0.0254), ch = new Uint8Array(21), dv = new DataView(ch.buffer); dv.setUint32(0, 9); ch.set([0x70, 0x48, 0x59, 0x73], 4); dv.setUint32(8, ppm); dv.setUint32(12, ppm); ch[16] = 1; dv.setUint32(17, crc32(ch.subarray(4, 17)));
+  var out = new Uint8Array(u.length + 21); out.set(u.subarray(0, 33)); out.set(ch, 33); out.set(u.subarray(33), 54); return out; }
+function toBlob(c, type, q){ return new Promise(function(res, rej){ c.toBlob(function(b){ b ? res(b) : rej(new Error("render")); }, type, q); }); }
+function send(id, name, mime, blob){ return fetch(W + "/u/" + id + "/" + name, { method: "PUT", headers: { "Content-Type": mime }, body: blob })
+  .then(function(r){ return r.json(); }).then(function(j){ if (!j.ok) throw new Error(j.error || "upload"); return j; }); }
+function retry(fn){ return fn().catch(function(){ return new Promise(function(r){ setTimeout(r, 1200); }).then(fn); }); }
+function busy(t){ $("seBusy").hidden = !t; if (t) $("seBusyS").textContent = t; }
+function newId(){ var r = ""; for (var i = 0; i < 4; i++) r += "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".charAt(Math.floor(Math.random() * 32)); return "CGC-" + Date.now().toString(36).toUpperCase() + "-" + r; }
+function showErr(node){ var err = $("seCartErr"); err.hidden = false; err.innerHTML = ""; err.appendChild(node); }
+function errNode(text){ var w = document.createElement("span"); w.appendChild(document.createTextNode(text + " "));
+  var a = document.createElement("a"); a.href = waHref(); a.target = "_blank"; a.rel = "noopener"; a.textContent = "כתבו לנו בוואטסאפ"; w.appendChild(a); return w; }
+function uid(p){ return p.uid || (p.uid = (Math.random().toString(36).slice(2) + "000000").slice(0, 6).toUpperCase()); }
+function sig(){ return JSON.stringify([st.title, st.name, st.date, st.d1, st.d2, st.count, st.photos.slice(0, st.count).map(function(p){ return p && [uid(p), Math.round(p.z * 1000), Math.round(p.cx), Math.round(p.cy)]; })]); }
+var up = { id: null, sig: null, job: null, ver: 0 }, prepT = 0, photoQ = [], photoBusy = 0;
+function designId(){ return up.id || (up.id = newId()); }
+function photoUpload(p, id){ p.ups = p.ups || {}; if (p.ups[id]) return p.ups[id];
+  var pr = new Promise(function(res, rej){ photoQ.push(function(){ return retry(function(){ return toBlob(p.src, "image/jpeg", 0.92).then(function(b){ return send(id, "photo-" + uid(p) + ".jpg", "image/jpeg", b); }); }).then(res, function(e){ delete p.ups[id]; rej(e); }); }); pumpPhotos(); });
+  pr.catch(function(){}); p.ups[id] = pr; return pr; }
+function pumpPhotos(){ while (photoBusy < 3 && photoQ.length) { photoBusy++; photoQ.shift()().then(function(){}, function(){}).then(function(){ photoBusy--; pumpPhotos(); }); } }
+var baseSlots = renderSlots; renderSlots = function(){ baseSlots(); if (isOpen()) { var id = designId(); st.photos.forEach(function(p){ if (p) photoUpload(p, id); }); } };
+function schedulePrep(){ clearTimeout(prepT); prepT = setTimeout(function(){ if (complete()) prepare().prom.catch(function(e){ console.warn("[cgse] background upload", e); }); }, 700); }
+function prepare(){
+  var s = sig(); if (up.job && up.sig === s) return up.job;
+  var id = designId(), ver = ++up.ver; up.sig = s;
+  var photos = st.photos.slice(0, st.count); photos.forEach(function(p){ photoUpload(p, id); });
+  var snap = { title: st.title, name: st.name, date: st.date, d1: st.d1, d2: st.d2, count: st.count };
+  var printName = "print-v" + ver + ".png", prevName = "preview-v" + ver + ".jpg";
+  var pc = document.createElement("canvas"); pc.width = PW; pc.height = PH; drawDesign(pc.getContext("2d"), PW / DW, { bg: false, preview: false });
+  var vc = document.createElement("canvas"); vc.width = 900; vc.height = Math.round(900 * DH / DW); drawDesign(vc.getContext("2d"), 0.9, { bg: true, preview: false });
+  var meta = { designId: id, version: ver, product: CFG.product, title: snap.title, name: snap.name, date: snap.date, dedication: [snap.d1, snap.d2], count: snap.count, created: new Date().toISOString(),
+    printFile: printName, photos: photos.map(function(p){ return { file: "photo-" + uid(p) + ".jpg", w: p.w, h: p.h, z: p.z, cx: p.cx, cy: p.cy }; }) };
+  var job = { id: id, snap: snap, links: { print: W + "/d/" + id + "/" + printName, preview: W + "/d/" + id + "/" + prevName + "?view" }, done: false };
+  job.prom = (async function(){
+    var png = await toBlob(pc, "image/png"); pc.width = pc.height = 1;
+    png = new Blob([withDpi(await png.arrayBuffer(), 300)], { type: "image/png" });
+    var prev = await toBlob(vc, "image/jpeg", 0.85);
+    await Promise.all([ retry(function(){ return send(id, printName, "image/png", png); }), retry(function(){ return send(id, prevName, "image/jpeg", prev); }),
+      Promise.all(photos.map(function(p){ return photoUpload(p, id); })) ]);
+    await retry(function(){ return send(id, "design-v" + ver + ".json", "application/json", new Blob([JSON.stringify(meta, null, 2)], { type: "application/json" })); });
+    job.done = true; return job; })();
+  job.prom.catch(function(){ if (up.job === job) { up.job = null; up.sig = null; } });
+  up.job = job; return job; }
+var pending = new Set();
+function cartProps(job){ var s = job.snap;
+  return { "כותרת": s.title, "שם": s.name, "תאריך": fmtDate(s.date), "הקדשה": [s.d1, s.d2].filter(Boolean).join(" / "), "כמות תמונות": String(s.count),
+    "_מזהה עיצוב": job.id, "_קובץ הדפסה": job.links.print, "_תצוגה": job.links.preview }; }
+async function cartLines(id){ var c = await fetch("/cart.js").then(function(r){ return r.json(); }); return c.items.filter(function(it){ return it.properties && it.properties["_מזהה עיצוב"] === id; }); }
+function watch(job){ if (job.done) return; var p = job.prom; pending.add(p);
+  p.then(function(){ pending.delete(p); }, async function(e){ pending.delete(p); console.error("[cgse] upload", e);
+    try { var lines = await cartLines(job.id); for (var i = 0; i < lines.length; i++) await fetch("/cart/change.js", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: lines[i].key, quantity: 0 }) });
+      if (window.refreshCartContents) window.refreshCartContents({ ok: true, url: "" }); } catch (x) {}
+    showErr(errNode("שמירת העיצוב נכשלה ולכן הוא הוסר מהעגלה. העיצוב שלכם עדיין כאן: לחצו שוב על הוספה לעגלה, או")); openEd(3); }); }
+document.addEventListener("click", function(e){ if (!pending.size) return;
+  var el = e.target.closest && e.target.closest('a[href*="/checkout"],button[name="checkout"],input[name="checkout"],[data-checkout],a[href="/cart"]'); if (!el) return;
+  var dest = el.tagName === "A" ? el.getAttribute("href") : "/checkout";
+  e.preventDefault(); e.stopImmediatePropagation(); busy("רגע, מסיימים לשמור את העיצוב שלכם…");
+  Promise.all(Array.from(pending)).then(function(){ busy(null); window.location.href = dest; }, function(){ busy(null); }); }, true);
+window.addEventListener("beforeunload", function(e){ if (pending.size) { e.preventDefault(); e.returnValue = ""; } });
+function finalize(form){
+  var miss = problems().filter(function(it){ return !it[0]; });
+  if (miss.length) { openEd(miss[0][2]);
+    if (started()) showErr(document.createTextNode("כדי להוסיף לעגלה חסר: " + miss.map(function(m){ return m[1]; }).join(", ")));
+    return; }
+  $("seCartErr").hidden = true; clearTimeout(prepT);
+  var job = prepare(), props = cartProps(job);
+  form.querySelectorAll("input[data-cgse]").forEach(function(x){ x.remove(); });
+  Object.keys(props).forEach(function(k){ if (!props[k]) return; var x = document.createElement("input"); x.type = "hidden"; x.name = "properties[" + k + "]"; x.value = props[k]; x.setAttribute("data-cgse", "1"); form.appendChild(x); });
+  if (isOpen()) closeEd(true);
+  clearTimeout(prepT); up = { id: null, sig: null, job: null, ver: 0 };
+  watch(job);
+  setTimeout(function(){ form.__cgseReady = true; var btn = form.querySelector("[name=add]"); if (form.requestSubmit) form.requestSubmit(btn || undefined); else btn.click(); }, 0); }
+function isOurForm(f){ var idEl = f && f.querySelector && f.querySelector("[name=id]"); return !!(idEl && CFG.variantIds.indexOf(+idEl.value) > -1 && f.querySelector("[name=add]")); }
+document.addEventListener("submit", function(e){ var f = e.target; if (!isOurForm(f)) return;
+  if (f.__cgseReady) { f.__cgseReady = false; return; }
+  e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation(); finalize(f); }, true);
+$("seToForm").onclick = function(){ closeEd(); setTimeout(function(){ card.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); };
+renderSlots(); goStep(0);
+if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("100px " + F), document.fonts.load("100px " + FO)]).then(render, render);
+render();
+})();

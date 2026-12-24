@@ -1,0 +1,247 @@
+<div class='se-card' id='seCard'>
+  <canvas id='seMini' aria-hidden='true'></canvas>
+  <div class='se-cb'>
+    <strong id='seCardT'>עצבו את החולצה שלכם</strong>
+    <span id='seCardS'>4 עד 9 תמונות, כותרת ותאריך · בערך 2 דקות</span>
+    <button type='button' id='seOpen'>עצבו את החולצה</button>
+  </div>
+</div>
+<div id='cgse'>
+  <div class='se-head'>
+    <strong>עצבו את החולצה שלכם</strong>
+    <div class='se-seg' role='group' aria-label='סוג תצוגה'>
+      <button type='button' id='seVD' aria-pressed='true'>העיצוב</button>
+      <button type='button' id='seVS' aria-pressed='false'>על החולצה</button>
+    </div>
+  </div>
+  <div class='se-stage design' id='seStD'><canvas id='seCv' aria-label='תצוגת העיצוב'></canvas></div>
+  <div class='se-stage shirt' id='seStS' hidden>
+    <div class='se-shirt' id='seShirt'>
+      <svg viewBox='0 0 600 640' aria-hidden='true'>
+        <defs><radialGradient id='seFab' cx='50%' cy='38%' r='70%'><stop offset='0' stop-color='#2a2a2c'/><stop offset='.65' stop-color='#151516'/><stop offset='1' stop-color='#0b0b0c'/></radialGradient></defs>
+        <path d='M162 38 L236 16 Q300 58 364 16 L438 38 L588 132 L536 248 L468 214 L470 616 Q300 636 130 616 L132 214 L64 248 L12 132 Z' fill='url(#seFab)'/>
+        <path d='M236 16 Q300 58 364 16 Q356 70 300 74 Q244 70 236 16 Z' fill='#070707'/>
+        <path d='M236 16 Q300 58 364 16' fill='none' stroke='#2f2f31' stroke-width='5'/>
+        <path d='M150 120 Q160 360 140 600 M452 120 Q440 360 460 600' stroke='#000' stroke-opacity='.18' stroke-width='10' fill='none'/>
+      </svg>
+    </div>
+  </div>
+  <div class='se-hint' id='seHint'>לחיצה על משבצת פותחת את התמונה שלה</div>
+  <div class='se-panel'>
+    <div class='se-tabs' role='tablist'>
+      <button type='button' class='se-tab' role='tab' data-step='0' aria-selected='true'><span class='n'>1</span>תמונות</button>
+      <button type='button' class='se-tab' role='tab' data-step='1' aria-selected='false'><span class='n'>2</span>כותרת</button>
+      <button type='button' class='se-tab' role='tab' data-step='2' aria-selected='false'><span class='n'>3</span>פרטים</button>
+      <button type='button' class='se-tab' role='tab' data-step='3' aria-selected='false'><span class='n'>4</span>סיום</button>
+    </div>
+    <div class='se-step' data-panel='0'>
+      <h3>התמונות שלכם</h3>
+      <div class='se-row'><span style='font-weight:600'>כמה תמונות?</span>
+        <div class='se-seg' role='group' aria-label='כמות תמונות'>
+          <button type='button' data-count='4' aria-pressed='false'>4</button>
+          <button type='button' data-count='6' aria-pressed='false'>6</button>
+          <button type='button' data-count='9' aria-pressed='true'>9</button>
+        </div>
+      </div>
+      <div><button type='button' class='se-btn' id='seUp'>העלאת תמונות</button></div>
+      <input type='file' id='seFiles' accept='image/*' multiple hidden>
+      <input type='file' id='seOne' accept='image/*' hidden>
+      <div class='se-slots' id='seSlots'></div>
+      <p class='se-meta' id='seSlotMeta'></p>
+      <div class='se-msg' id='sePhotoMsg' hidden></div>
+      <p class='se-meta'>לחיצה על תמונה פותחת התאמה: גרירה להזזה, צביטה או מחוון לזום, והחלפת מיקום.</p>
+      <p class='se-meta se-wa'>מסתבכים עם התמונות? <a class='se-walink' href='#' target='_blank' rel='noopener'>כתבו לנו בוואטסאפ</a> ונעזור.</p>
+    </div>
+    <div class='se-step' data-panel='1' hidden>
+      <h3>מה כתוב למעלה?</h3>
+      <p class='se-lead'>הכותרת מודפסת שלוש פעמים, תמיד לכל רוחב העיצוב.</p>
+      <label class='se-f' for='seTitle'><span class='se-row'>כותרת <span class='se-count' id='seCTitle'></span></span>
+        <input type='text' id='seTitle' class='se-latin' maxlength='16' autocomplete='off' spellcheck='false'>
+        <span class='se-sub'>אותיות באנגלית, מספרים וסימנים בסיסיים</span>
+      </label>
+      <div class='se-row' id='seChips'>
+        <button type='button' class='se-chip'>BOYFRIEND</button>
+        <button type='button' class='se-chip'>GIRLFRIEND</button>
+        <button type='button' class='se-chip'>HUSBAND</button>
+        <button type='button' class='se-chip'>WIFE</button>
+        <button type='button' class='se-chip'>I LOVE YOU</button>
+      </div>
+    </div>
+    <div class='se-step' data-panel='2' hidden>
+      <h3>שם, תאריך והקדשה</h3>
+      <label class='se-f' for='seName'><span class='se-row'>שם <span class='se-count' id='seCName'></span></span>
+        <input type='text' id='seName' class='se-latin' maxlength='12' autocomplete='off' spellcheck='false'>
+        <span class='se-sub'>מופיע מתחת לתמונות</span>
+      </label>
+      <label class='se-f' for='seDate'>התאריך שלכם
+        <input type='date' id='seDate'>
+        <span class='se-sub'>מודפס כ-SINCE 23/6/25</span>
+      </label>
+      <label class='se-f' for='seD1'><span class='se-row'>הקדשה, שורה 1 <span class='se-count' id='seCD1'></span></span>
+        <input type='text' id='seD1' class='se-latin' maxlength='14' autocomplete='off' spellcheck='false'>
+      </label>
+      <label class='se-f' for='seD2'><span class='se-row'>הקדשה, שורה 2 <span class='se-count' id='seCD2'></span></span>
+        <input type='text' id='seD2' class='se-latin' maxlength='14' autocomplete='off' spellcheck='false'>
+      </label>
+      <div class='se-row'><button type='button' class='se-chip' id='seHeart'>הוספת ♥ לשורה 1</button><span class='se-meta'>אפשר להשאיר שורה ריקה</span></div>
+    </div>
+    <div class='se-step' data-panel='3' hidden>
+      <h3>ככה החולצה שלכם תיראה</h3>
+      <p class='se-lead'>רוצים לשנות משהו? לחיצה על אחד השלבים למעלה מחזירה אליו.</p>
+      <ul class='se-checks' id='seChecks'></ul>
+      <button type='button' class='se-btn' id='seToForm'>סיימתי</button>
+      <p class='se-meta se-wa'>משהו לא עובד? <a class='se-walink' href='#' target='_blank' rel='noopener'>כתבו לנו בוואטסאפ</a></p>
+    </div>
+    <div class='se-nav'>
+      <button type='button' class='se-btn ghost' id='sePrev' hidden>הקודם</button>
+      <button type='button' class='se-btn' id='seNext'>הבא</button>
+    </div>
+  </div>
+  <div class='se-msg err' id='seCartErr' hidden></div>
+</div>
+<a class='se-fab se-walink' id='seFab' href='#' target='_blank' rel='noopener' aria-hidden='true' tabindex='-1'></a>
+<div class='se-modal' id='seCrop' hidden role='dialog' aria-modal='true' aria-labelledby='seCropT'>
+  <div class='t' id='seCropT'>תמונה 1</div>
+  <div class='s'>גוררים כדי להזיז, צובטים או משתמשים במחוון לזום</div>
+  <canvas id='seCropCv'></canvas>
+  <div class='w' id='seCropW'></div>
+  <input type='range' id='seZoom' min='1' max='4' step='0.01' value='1' aria-label='זום'>
+  <div class='r'>
+    <button type='button' class='b' id='seMvP'>הזזה למשבצת הקודמת</button>
+    <button type='button' class='b' id='seMvN'>הזזה למשבצת הבאה</button>
+  </div>
+  <div class='r'>
+    <button type='button' class='b' id='seRep'>החלפה</button>
+    <button type='button' class='b' id='seDel'>הסרה</button>
+    <button type='button' class='b p' id='seDone'>סיום</button>
+  </div>
+</div>
+<div class='se-modal' id='seBusy' hidden role='alertdialog' aria-live='polite'>
+  <div class='se-spin'></div>
+  <div class='t'>שומרים את העיצוב שלכם</div>
+  <div class='s' id='seBusyS'>זה לוקח כמה שניות, לא לסגור את הדף</div>
+</div>
+<script>
+/* v7: closer shirt preview (only the printed area of the tee), final preview screen with the add-to-cart button */
+window.addEventListener('DOMContentLoaded', function(){ var A = window.CGSE_API, ed = document.getElementById('cgse'), sh = document.getElementById('seShirt'), cv = document.getElementById('seCv'), add = document.getElementById('seAdd'); if (!A || !ed || !sh || !cv || !add) return;
+  var CR = { x: 0.17, y: 0.06, w: 0.66, h: 0.70 }, TW = 660, TH = 710, SH = { l: 0.247, t: 0.12, w: 0.48 }, p = function(v){ return (v * 100).toFixed(3) + '%'; };
+  var css = '#cgse .se-shirt{aspect-ratio:' + (CR.w * TW).toFixed(1) + '/' + (CR.h * TH).toFixed(1) + '!important;overflow:hidden;border-radius:10px}\n' +
+    '#cgse .se-shirt img{position:absolute;width:' + p(1 / CR.w) + '!important;left:' + p(-CR.x / CR.w) + ';top:' + p(-CR.y / CR.h) + '}\n' +
+    '#cgse .se-shirt canvas{left:' + p((SH.l - CR.x) / CR.w) + '!important;top:' + p((SH.t - CR.y) / CR.h) + '!important;width:' + p(SH.w / CR.w) + '!important}\n' +
+    '#cgse .se-shirt{width:min(100%,420px,50vh)!important}\n' +
+    '@media (max-width:767px){#cgse.se-full .se-shirt{width:min(88vw,44vh)!important}#cgse.se-full[data-step=\'1\'] .se-shirt,#cgse.se-full[data-step=\'2\'] .se-shirt{width:min(58vw,27vh)!important}}\n' +
+    '#cgse .se-nav #seAdd{background:#151314;color:#fff;border-color:#151314}\n' +
+    '.se-fin{position:fixed;inset:0;z-index:2147483500;background:#fff;display:flex;flex-direction:column;direction:rtl;font-family:inherit}\n' +
+    '.se-fin .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;border-bottom:1px solid #e4dfda}\n' +
+    '.se-fin .ft b{font-size:16px}\n.se-fin .ft button{border:0;border-radius:999px;background:#f6f4f1;padding:9px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer;color:#151314}\n' +
+    '.se-fin .fb{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 14px 8px}\n' +
+    '.se-fin .fb img{width:min(100%,560px);height:auto;border-radius:12px;display:block;box-shadow:0 6px 22px rgba(0,0,0,.12)}\n' +
+    '.se-fin .fs{font-size:14px;color:#4a4547;text-align:center;line-height:1.5}\n' +
+    '.se-fin .fc{padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid #e4dfda;display:flex;flex-direction:column;gap:8px;align-items:stretch;max-width:600px;width:100%;margin:0 auto;box-sizing:border-box}\n' +
+    '.se-fin .buy{min-height:54px;border:0;border-radius:14px;background:#151314;color:#fff;font:700 17px inherit;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}\n' +
+    '.se-fin .buy small{font-weight:500;opacity:.85;font-size:15px}\n.se-fin .fn{font-size:12.5px;color:#6c6668;text-align:center}\n';
+  var st = document.createElement('style'); st.textContent = css; document.body.appendChild(st);
+  function form(){ var ids = (window.CGSE_CFG || {}).variantIds || []; return Array.prototype.find.call(document.querySelectorAll('form'), function(x){ var i = x.querySelector('[name=id]'); return i && ids.indexOf(+i.value) > -1 && x.querySelector('[name=add]'); }); }
+  function price(){ var f = form(), id = f && +f.querySelector('[name=id]').value, m = window.ShopifyAnalytics && ShopifyAnalytics.meta && ShopifyAnalytics.meta.product, v = m && m.variants && m.variants.find(function(x){ return x.id === id; });
+    return v ? (v.price / 100).toLocaleString('he-IL', { maximumFractionDigits: 2 }) + ' ₪' : ''; }
+  function label(){ add.textContent = 'לתצוגה הסופית ›'; }
+  label();
+  function fmt(d){ var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); return m ? m[3] + '.' + m[2] + '.' + m[1] : (d || ''); }
+  function shirtPic(W){ var tee = sh.querySelector('img'); if (!tee || !tee.naturalWidth) return null; var nw = tee.naturalWidth, nh = tee.naturalHeight, W = W || 1100, k = W / (CR.w * nw), H = Math.round(CR.h * nh * k);
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'); x.drawImage(tee, CR.x * nw, CR.y * nh, CR.w * nw, CR.h * nh, 0, 0, W, H);
+    var dw = Math.round(SH.w * nw * k), d = document.createElement('canvas'); d.width = dw; d.height = Math.round(dw * A.DH / A.DW); A.draw(d.getContext('2d'), dw / A.DW, { bg: false, preview: false });
+    x.globalAlpha = .97; x.drawImage(d, (SH.l - CR.x) * nw * k, (SH.t - CR.y) * nh * k); A.render(); return c; }
+  function final(){ var c = shirtPic(); if (!c) { go(); return; } var s = A.st, pr = price();
+    var z = document.createElement('div'); z.className = 'se-fin'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', 'התצוגה הסופית');
+    z.innerHTML = "<div class='ft'><b>ככה החולצה שלכם תיראה</b><button type='button' class='bk'>✎ חזרה לעריכה</button></div><div class='fb'><img alt='הדמיה של החולצה עם העיצוב שלכם'><div class='fs'></div></div>" +
+      "<div class='fc'><button type='button' class='buy'>הוספה לעגלה" + (pr ? " <small>· " + pr + "</small>" : "") + "</button><div class='fn'>אפשר לחזור ולערוך את העיצוב גם מתוך העגלה</div></div>";
+    z.querySelector('img').src = c.toDataURL('image/jpeg', .9);
+    z.querySelector('.fs').textContent = [s.title, s.name, fmt(s.date)].filter(Boolean).join(' · ');
+    z.querySelector('.bk').onclick = function(){ z.remove(); };
+    z.querySelector('.buy').onclick = function(){ var b = this; b.disabled = true; var t = setTimeout(fin, 4000), ok = false; function fin(){ if (ok) return; ok = true; clearTimeout(t); z.remove(); go(); } stash().then(fin, fin); };
+    document.body.appendChild(z); z.querySelector('.buy').focus(); }
+  function go(){ var f = form(), b = f && f.querySelector('[name=add]'); if (b) b.click(); }
+  add.onclick = final;
+  /* zoom on the field being edited: aim at the right spot of the closer shirt view (runs after the older handler) */
+  var Z = { seTitle: [500, 142], seName: [500, 1050], seDate: [210, 1195], seD1: [752, 1245], seD2: [752, 1245] };
+  ed.addEventListener('focusin', function(e){ var z = e.target && Z[e.target.id]; if (!z || document.getElementById('seVS').getAttribute('aria-pressed') !== 'true') return;
+    var cw = SH.w / CR.w, cl = (SH.l - CR.x) / CR.w, ct = (SH.t - CR.y) / CR.h, chh = cw * (CR.w * TW) / (CR.h * TH) * (A.DH / A.DW);
+    sh.style.transformOrigin = ((cl + cw * z[0] / 1000) * 100) + '% ' + ((ct + chh * z[1] / A.DH) * 100) + '%'; });
+  /* keep the design on this device for the cart (picture + everything needed to edit it again); the form may appear or be re-rendered later, so look for it each time */
+  var DB = null;
+  function db(){ return DB || (DB = new Promise(function(res, rej){ var r = indexedDB.open('cgse', 1); r.onupgradeneeded = function(){ r.result.createObjectStore('d'); }; r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; })); }
+  function keep(id){ var s = A.st, pic = shirtPic(560); try { if (pic) localStorage.setItem('cgse-prev-' + id, pic.toDataURL('image/jpeg', .8)); } catch (e) {}
+    Promise.all(s.photos.slice(0, s.count).map(function(q){ return q ? new Promise(function(r){ q.src.toBlob(r, 'image/jpeg', .92); }).then(function(b){ return { b: b, w: q.w, h: q.h, ow: q.ow, oh: q.oh, z: q.z, cx: q.cx, cy: q.cy }; }) : null; }))
+      .then(function(ph){ return db().then(function(d){ d.transaction('d', 'readwrite').objectStore('d').put({ title: s.title, name: s.name, date: s.date, d1: s.d1, d2: s.d2, count: s.count, photos: ph, at: Date.now() }, id); }); }).catch(function(){}); }
+  function rec(s, ph){ return { title: s.title, name: s.name, date: s.date, d1: s.d1, d2: s.d2, count: s.count, photos: ph, at: Date.now() }; }
+  function blobs(s){ return Promise.all(s.photos.slice(0, s.count).map(function(q){ return q ? new Promise(function(r){ q.src.toBlob(r, 'image/jpeg', .92); }).then(function(b){ return { b: b, w: q.w, h: q.h, ow: q.ow, oh: q.oh, z: q.z, cx: q.cx, cy: q.cy }; }) : null; })); }
+  function put(key, val){ return db().then(function(d){ return new Promise(function(res, rej){ var t = d.transaction('d', 'readwrite'); t.objectStore('d').put(val, key); t.oncomplete = res; t.onerror = t.onabort = function(){ rej(t.error); }; }); }); }
+  function get(key){ return db().then(function(d){ return new Promise(function(res){ var q = d.transaction('d').objectStore('d').get(key); q.onsuccess = function(){ res(q.result); }; q.onerror = function(){ res(null); }; }); }).catch(function(){ return null; }); }
+  var lastKey = null;
+  function stash(){ var s = A.st, key = 'k' + Date.now(); lastKey = key; try { localStorage.setItem('cgse-last', key); var pic = shirtPic(560); if (pic) localStorage.setItem('cgse-prev-last', pic.toDataURL('image/jpeg', .8)); } catch (e) {}
+    return blobs(s).then(function(ph){ return put(key, rec(s, ph)); }); }
+  var editId = new URLSearchParams(location.search).get('cgse_edit');
+  /* editing from the cart: find the saved design (by its id, or by the save made just before adding); if the photos are not on this device, bring back the texts at least */
+  function restore(r){ return Promise.all((r.photos || []).map(function(q){ if (!q) return null; return new Promise(function(res){ var u = URL.createObjectURL(q.b), im = new Image(); im.onload = function(){ var c = document.createElement('canvas'); c.width = q.w; c.height = q.h; c.getContext('2d').drawImage(im, 0, 0, q.w, q.h);
+      res({ src: c, w: q.w, h: q.h, ow: q.ow, oh: q.oh, z: q.z, cx: q.cx, cy: q.cy, thumb: u }); }; im.onerror = function(){ res(null); }; im.src = u; }); }))
+    .then(function(ph){ fill(r); A.st.photos = ph; A.persist(); A.slots(); A.render(); A.open(0); }); }
+  function fill(r){ var st = A.st; st.count = r.count || st.count; [['seTitle', 'title'], ['seName', 'name'], ['seDate', 'date'], ['seD1', 'd1'], ['seD2', 'd2']].forEach(function(f){ var el = document.getElementById(f[0]); if (el) { el.value = r[f[1]] || ''; el.dispatchEvent(new Event('input')); } }); }
+  function note(t){ var m = document.querySelector('#seCard .se-msg2'); if (!m && t) { m = document.createElement('div'); m.className = 'se-msg2'; var cb = document.querySelector('#seCard .se-cb'); if (cb) cb.appendChild(m); } if (m) { if (t) m.textContent = t; else m.remove(); } }
+  if (editId) get(editId).then(function(r){ if (r) return; var k = null; try { k = localStorage.getItem('cgse-key-' + editId); } catch (e) {}
+    return (k ? get(k) : Promise.resolve(null)).then(function(r2){ if (r2) { note(null); return restore(r2); }
+      return fetch('/cart.js').then(function(x){ return x.json(); }).then(function(c){ var it = c.items.find(function(i){ return i.properties && i.properties['_מזהה עיצוב'] === editId; }); if (!it) return; var p = it.properties, d = /^(\d+)\/(\d+)\/(\d+)$/.exec(p['תאריך'] || ''), dd = (p['הקדשה'] || '').split(' / ');
+        fill({ title: p['כותרת'], name: p['שם'], date: d ? '20' + ('0' + d[3]).slice(-2) + '-' + ('0' + d[2]).slice(-2) + '-' + ('0' + d[1]).slice(-2) : '', d1: dd[0], d2: dd[1], count: +p['כמות תמונות'] || 0 }); A.slots(); A.render(); A.open(0);
+        note('הטקסטים של העיצוב חזרו. את התמונות צריך להעלות שוב, כי הן לא נשמרו בדפדפן הזה.'); }); }); }).catch(function(){});
+  function replaceOld(oldId, newId){ var n = 0;
+    (function poll(){ fetch('/cart.js').then(function(r){ return r.json(); }).then(function(c){ var has = c.items.some(function(i){ return i.properties && i.properties['_מזהה עיצוב'] === newId; }), old = c.items.filter(function(i){ return i.properties && i.properties['_מזהה עיצוב'] === oldId; });
+      if (!has) { if (++n < 40) setTimeout(poll, 500); return; }
+      old.reduce(function(pr, it){ return pr.then(function(){ return fetch('/cart/change.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: it.key, quantity: 0 }) }); }); }, Promise.resolve())
+        .then(function(){ location.href = '/cart'; }); }).catch(function(){}); })(); }
+  var done = {};
+  function check(){ var inp = document.querySelector("form input[name='properties[_מזהה עיצוב]']"); if (!inp || !inp.value || done[inp.value]) return; done[inp.value] = 1; try { if (lastKey) { localStorage.setItem('cgse-key-' + inp.value, lastKey); var pv = localStorage.getItem('cgse-prev-last'); if (pv) localStorage.setItem('cgse-prev-' + inp.value, pv); } } catch (e) {} keep(inp.value);
+    if (editId && editId !== inp.value) replaceOld(editId, inp.value); }
+  document.addEventListener('submit', function(){ try { check(); } catch (e) {} }, true);
+  setInterval(function(){ try { check(); } catch (e) {} }, 600);
+});
+</script>
+<script>
+/* v6 (in the html part, runs once the page is parsed): 'adjusted' mark on photos, one photo opens the adjust screen at once, a clear list of what is still missing */
+window.addEventListener('DOMContentLoaded', function(){ var A = window.CGSE_API, $ = function(id){ return document.getElementById(id); }, ed = $('cgse'), box = $('seSlots'), crop = $('seCrop'); if (!A || !ed || !box || !crop) return;
+  var s = document.createElement('style'); s.textContent = '#cgse .se-slot .adj.ok{background:#2e7d4f}\n#cgse .se-miss{background:#fdf1e6;border:1px solid #f0c8a0;color:#8a3d05;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;margin:0 0 10px;width:100%}\n#cgse .se-miss b{display:block;margin-bottom:4px}\n#cgse .se-miss button{border:0;background:#fff;border:1px solid #f0c8a0;border-radius:999px;padding:5px 11px;margin:4px 0 0 6px;font:600 13px inherit;font-family:inherit;color:#8a3d05;cursor:pointer}\n#cgse .se-nav{flex-wrap:wrap}\n#cgse input.se-bad{border-color:#d9822b!important;box-shadow:0 0 0 3px rgba(217,130,43,.18)}\n#cgse .se-slots.se-bad .se-slot:not(:has(img)){border-color:#d9822b}\n'; document.body.appendChild(s);
+  /* adjusted mark */
+  function marks(){ Array.prototype.forEach.call(box.children, function(b, i){ var a = b.querySelector('.adj'), p = A.st.photos[i]; if (!a || !p) return; a.classList.toggle('ok', !!p.adj); a.textContent = p.adj ? '✓ הותאם' : '✥ התאמה'; }); }
+  var snap = null;
+  new MutationObserver(function(){ if (!crop.hidden) { var m = /(\d+)/.exec($('seCropT').textContent || ''), p = m && A.st.photos[+m[1] - 1]; if (p && (!snap || snap.p !== p)) snap = { p: p, z: p.z, cx: p.cx, cy: p.cy }; return; }
+    if (snap) { var q = snap.p; if (Math.abs(q.z - snap.z) > .01 || Math.abs(q.cx - snap.cx) > 1 || Math.abs(q.cy - snap.cy) > 1) q.adj = true; snap = null; marks(); } }).observe(crop, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(function(){ setTimeout(marks, 0); }).observe(box, { childList: true, subtree: true });
+  /* one photo chosen: open the adjust screen for it straight away */
+  var pend = null, pendAt = 0;
+  function firstEmpty(){ for (var i = 0; i < A.st.count; i++) if (!A.st.photos[i]) return i; return -1; }
+  $('seFiles').addEventListener('change', function(){ var n = (this.files || []).length; pend = n === 1 ? firstEmpty() : null; pendAt = Date.now(); }, true);
+  box.addEventListener('click', function(e){ var b = e.target.closest('.se-slot'); if (!b || b.querySelector('img')) return; pend = Array.prototype.indexOf.call(box.children, b); pendAt = Date.now(); }, true);
+  new MutationObserver(function(){ if (pend == null || pend < 0 || Date.now() - pendAt > 60000) return; var i = pend; if (!A.st.photos[i]) return; pend = null;
+    setTimeout(function(){ var b = box.children[i]; if (b && crop.hidden) b.click(); }, 60); }).observe(box, { childList: true });
+  /* keep the adjusted marks with the design kept for the cart */
+  var ids = (window.CGSE_CFG || {}).variantIds || [], form = Array.prototype.find.call(document.querySelectorAll('form'), function(x){ var i = x.querySelector('[name=id]'); return i && ids.indexOf(+i.value) > -1 && x.querySelector('[name=add]'); });
+  if (form) new MutationObserver(function(){ var inp = form.querySelector("input[name='properties[_מזהה עיצוב]']"); if (!inp) return;
+    try { localStorage.setItem('cgse-adj-' + inp.value, JSON.stringify(A.st.photos.map(function(p){ return !!(p && p.adj); }))); } catch (e) {} }).observe(form, { childList: true });
+  var eid = new URLSearchParams(location.search).get('cgse_edit');
+  if (eid) { var tries = 0; (function wait(){ if (A.st.photos.some(Boolean)) { try { (JSON.parse(localStorage.getItem('cgse-adj-' + eid) || '[]')).forEach(function(v, i){ if (v && A.st.photos[i]) A.st.photos[i].adj = true; }); } catch (e) {} marks(); return; } if (++tries < 60) setTimeout(wait, 250); })(); }
+  /* add to cart: say clearly what is missing and take them there */
+  var add = $('seAdd'), nav = ed.querySelector('.se-nav'); if (!add || !nav) return; var go = add.onclick, box2 = null;
+  function missing(){ var st = A.st, have = 0, out = []; for (var i = 0; i < st.count; i++) if (st.photos[i]) have++;
+    if (have < st.count) out.push({ t: st.count - have === 1 ? 'תמונה אחת' : (st.count - have) + ' תמונות', step: 0 });
+    if (!(st.title || '').trim()) out.push({ t: 'כותרת', step: 1, id: 'seTitle' });
+    if (!(st.name || '').trim()) out.push({ t: 'שם', step: 2, id: 'seName' });
+    if (!st.date) out.push({ t: 'תאריך', step: 2, id: 'seDate' }); return out; }
+  function goTo(m){ var t = ed.querySelector(".se-tab[data-step='" + m.step + "']"); if (t) t.click();
+    setTimeout(function(){ if (m.id) { var el = $(m.id); el.classList.add('se-bad'); el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } else { box.classList.add('se-bad'); box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 250); }
+  ['seTitle', 'seName', 'seDate'].forEach(function(id){ var el = $(id); if (el) el.addEventListener('input', function(){ el.classList.remove('se-bad'); if (box2 && !missing().length) { box2.remove(); box2 = null; } }); });
+  new MutationObserver(function(){ var st = A.st, all = true; for (var i = 0; i < st.count; i++) if (!st.photos[i]) all = false; if (all) box.classList.remove('se-bad'); }).observe(box, { childList: true });
+  add.onclick = function(){ var m = missing(); if (box2) { box2.remove(); box2 = null; }
+    if (!m.length) return go && go();
+    box2 = document.createElement('div'); box2.className = 'se-miss'; box2.setAttribute('role', 'alert');
+    box2.innerHTML = '<b>כדי להוסיף לעגלה חסר עוד:</b>'; m.forEach(function(x){ var b = document.createElement('button'); b.type = 'button'; b.textContent = x.t + ' ←'; b.onclick = function(){ goTo(x); }; box2.appendChild(b); });
+    nav.insertBefore(box2, nav.firstChild); goTo(m[0]); };
+});
+</script>
