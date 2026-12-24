@@ -20,13 +20,13 @@ var $ = function(id){ return document.getElementById(id); };
 var cv = $("seCv"), ed = $("cgse"), ctx = document.createElement("canvas").getContext("2d");
 function cells(){ return CELLS; }
 function clampP(p, cw, ch){ var s = Math.max(cw / p.w, ch / p.h) * p.z, hw = cw / 2 / s, hh = ch / 2 / s;
-  p.cx = hw * 2 > p.w ? p.w / 2 : Math.min(Math.max(p.cx, hw), p.w - hw); var lo = p.h - hh + (p === st.photos[0] ? .27 * ch / s : 0); p.cy = hh * 2 > p.h ? p.h / 2 : Math.min(Math.max(p.cy, hh), lo); return s; }
+  p.cx = hw * 2 > p.w ? p.w / 2 : Math.min(Math.max(p.cx, hw), p.w - hw); var lo = p.h - hh + (p === st.photos[0] || p.free ? .32 * ch / s : 0); p.cy = hh * 2 > p.h ? p.h / 2 : Math.min(Math.max(p.cy, hh), lo); return s; }
 /* where the main photo ends above the bottom, it melts into the black */
 function fade(c, yb, bottom, x, w, u){ var gap = bottom - yb; if (gap <= .5) return; var len = Math.min(380 * u, gap * 2.4), g = c.createLinearGradient(0, yb - len, 0, yb); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "#000"); c.fillStyle = g; c.fillRect(x, yb - len, w, len + 1); c.fillStyle = "#000"; c.fillRect(x, yb - 1, w, gap + 2); }
 function upscale(p, cell){ var k = PW / DW; return Math.max(cell.w * k / p.w, cell.h * k / p.h) * p.z * (p.w / p.ow); }
 /* the fixed layer, the badge line and the match line are the ones the server prints with */
 var ART = {}, artReady = false;
-function loadArt(){ if (ART.on) return; ART.on = true; Promise.all([["ov", "overlay"], ["top10", "top10"], ["match", "match"]].map(function(a){ return new Promise(function(res){ var i = new Image(); i.crossOrigin = "anonymous"; i.onload = function(){ ART[a[0]] = i; res(); }; i.onerror = res; i.src = ABASE + a[1] + ".png"; }); }))
+function loadArt(){ if (ART.on) return; ART.on = true; var cp = new Image(); cp.crossOrigin = "anonymous"; cp.onload = function(){ ART.couple = cp; render(); drawMini(); if (demoP) demoDraw(); }; cp.src = CFG.img.demo[0]; Promise.all([["ov", "overlay"], ["top10", "top10"], ["match", "match"]].map(function(a){ return new Promise(function(res){ var i = new Image(); i.crossOrigin = "anonymous"; i.onload = function(){ ART[a[0]] = i; res(); }; i.onerror = res; i.src = ABASE + a[1] + ".png"; }); }))
   .then(function(){ artReady = !!ART.ov; render(); drawMini(); demo(); }); }
 function wrap(c, text, maxW){ var out = []; String(text || "").split("\n").forEach(function(para){ var line = ""; para.split(/\s+/).filter(Boolean).forEach(function(w){ var t = line ? line + " " + w : w; if (c.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }); out.push(line); }); return out.filter(function(l, i, a){ return l || i < a.length - 1; }); }
 var EMPTY = 3; /* an empty synopsis keeps the room of three lines */
@@ -47,9 +47,9 @@ function drawDesign(c, k, opt, S){ S = S || st; if (!opt.over) { c.save(); c.set
   c.font = "400 " + SYN.size * k + "px " + FB; c.fillStyle = "#fff"; c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 6 * k; lines.forEach(function(l, i){ c.fillText(l, SYN.right * k, (top + SYN.size + i * SYN.line) * k); }); c.restore();
   if (blank) { c.save(); c.fillStyle = "rgba(255,255,255,.3)"; [1150, 1210, 620].forEach(function(w, i){ c.fillRect((SYN.right - w) * k, (top + 12 + i * SYN.line) * k, w * k, 17 * k); }); c.restore(); }
   if (opt.mark) { c.save(); c.translate(DW / 2 * k, DH / 2 * k); c.rotate(-Math.PI / 6); c.font = "700 " + 46 * k + "px " + FB; c.textAlign = "center"; c.fillStyle = "rgba(255,255,255,.22)"; for (var y = -1500; y <= 1500; y += 230) for (var x = -1400; x <= 1400; x += 700) c.fillText("תצוגה מקדימה · Couple Gift Collection", (x + ((y / 230) % 2 ? 350 : 0)) * k, y * k); c.restore(); } }
-/* the empty main place: a drawn couple at sunset, so it is clear what goes there */
-var P1 = new Path2D("M-62 210C-66 120-58 78-34 62c-14-10-20-26-18-42 3-22 18-34 36-33 20 1 33 16 32 37-1 16-8 28-18 36 12 6 20 16 26 30l4 120z"), P2 = new Path2D("M20 210c-2-70 2-108 24-122-16-8-26-24-26-42 0-24 16-38 34-38 24 0 40 18 38 46 6 22 4 46 14 62-6 4-12 4-18 2 12 22 14 52 12 92z");
-function sample(c, k){ var g = c.createLinearGradient(0, 200 * k, 0, 1300 * k); [[0, "#f6bd84"], [.42, "#e07a62"], [.8, "#6d3557"], [1, "#2a1530"]].forEach(function(s){ g.addColorStop(s[0], s[1]); }); c.save(); c.fillStyle = g; c.fillRect(0, 0, DW * k, PHOTO_H * k); c.fillStyle = "#ffeac2"; c.beginPath(); c.arc(1010 * k, 545 * k, 165 * k, 0, 7); c.fill(); c.translate(640 * k, 395 * k); c.scale(4.1 * k, 4.1 * k); c.fillStyle = "#27142f"; c.fill(P1); c.fill(P2); c.restore(); }
+/* the empty main place: a real sample photo (Unsplash License), so it is clear what goes there */
+function samplePhoto(i){ return { src: i, w: i.width, h: i.height, ow: 9999, oh: 9999, z: 1, cx: i.width / 2, cy: i.height * .668, free: true }; }
+function sample(c, k){ if (ART.couple) cell1(c, samplePhoto(ART.couple), CELLS[0], k); else { c.fillStyle = "#1c1a18"; c.fillRect(0, 0, DW * k, PHOTO_H * k); } }
 function rr(c, x, y, w, h, q){ c.beginPath(); c.moveTo(x + q, y); c.arcTo(x + w, y, x + w, y + h, q); c.arcTo(x + w, y + h, x, y + h, q); c.arcTo(x, y + h, x, y, q); c.arcTo(x, y, x + w, y, q); c.closePath(); }
 /* while choosing photos: a real button on the part of the poster that is filled now */
 function guide(c, k){ if (!artReady) return; c.save();
