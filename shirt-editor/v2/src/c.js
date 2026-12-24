@@ -72,9 +72,10 @@ function place(){ var f = ourForm(); if (!f || card.dataset.on) return; var btn 
   drawMini(); floats(); }
 /* the floating WhatsApp and accessibility buttons do not sit on top of the size and design buttons on phones */
 function floats(){ if (!window.matchMedia("(max-width:767px)").matches) return; var t = 0;
-  function run(){ t = 0; var r = card.getBoundingClientRect(), vh = window.innerHeight, near = r.top < vh - 6 && r.bottom > vh - 90;
-    document.querySelectorAll(".wa-popup ~ div").forEach(function(w){ var r2 = w.getBoundingClientRect(); if (getComputedStyle(w).position === "fixed" && r2.width > 30 && r2.width < 90 && r2.height < 90) w.classList.toggle("sx-fade", near); });
-    var a = document.querySelector("#enable-toolbar-trigger,.enable-toolbar-trigger"); if (a) { a.style.setProperty("transition", "transform .2s"); a.style.setProperty("transform", near ? "translateY(-" + Math.round(vh - r.top + 4) + "px)" : "none", "important"); } }
+  function run(){ t = 0; var r = card.getBoundingClientRect(), hits = function(b){ return r.top < b.bottom && r.bottom > b.top; };
+    document.querySelectorAll(".wa-popup ~ div").forEach(function(w){ var b = w.getBoundingClientRect(); if (getComputedStyle(w).position === "fixed" && b.width > 30 && b.width < 90 && b.height < 90) w.classList.toggle("sx-fade", hits(b)); });
+    var a = document.getElementById("enable-toolbar-trigger"); if (!a) return; var b = a.getBoundingClientRect(), up = +a.dataset.sxUp || 0, box = { top: b.top + up, bottom: b.bottom + up }, n = hits(box) ? Math.round(box.bottom - r.top + 6) : 0;
+    if (n !== up) { a.dataset.sxUp = n; a.style.setProperty("translate", n ? "0 -" + n + "px" : "none", "important"); } }
   function q(){ if (!t) t = requestAnimationFrame(run); } window.addEventListener("scroll", q, { passive: true }); window.addEventListener("resize", q); [0, 1500, 4000, 8000].forEach(function(d){ setTimeout(q, d); }); }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", place); else place();
 window.addEventListener("load", place);
