@@ -35,6 +35,7 @@ def css(s):
 .sx-model{isolation:isolate}.sx-model canvas{left:0;top:0;width:470.6px!important;height:665.6px!important;transform:translate(265.6px,191px);mix-blend-mode:normal}
 .sx-shirt{width:122px;aspect-ratio:auto;margin:-24px 4px 0 6px;box-shadow:0 8px 18px -6px rgba(0,0,0,.45)}.sx-shirt canvas{display:block;width:100%;height:auto}
 .sx-card:has(.sx-start:not([hidden])){margin-top:24px}
+form[action*="/cart/add"] .btn-buy{display:none!important}
 .sx-tiles.p5{direction:rtl;grid-template-columns:1.92fr 1fr 1fr;gap:8px;width:min(100%,370px)}.sx-tiles.p5 .se-slot:first-child{grid-row:1/3}
 .se-slot em{position:absolute;left:0;right:0;bottom:10px;font:500 13.5px Heebo,Arial,sans-serif;color:var(--mu);text-align:center}.se-slot.has em{left:auto;right:6px;top:6px;bottom:auto;background:rgba(20,20,19,.72);color:#fff;border-radius:11px;padding:3px 9px;font-size:12.5px}
 #cgse #seChips,#cgse #sxFonts{direction:rtl}.sx-fl{font-size:14px;font-weight:500;color:var(--mu);margin-bottom:-7px}.sx-fonts button{height:52px!important;font-size:22px!important;font-weight:400;border-radius:14px!important;line-height:1!important}
