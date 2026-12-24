@@ -58,7 +58,8 @@ function haveN(){ var n = 0; for (var i = 0; i < st.count; i++) if (st.photos[i]
 function lacks(s){ return s === 2 ? st.count - haveN() : s === 3 ? (st.title.trim() ? 0 : 1) : s === 4 ? (st.name.trim() && st.date ? 0 : 1) : 0; }
 function msg(t){ var m = $("seCartErr"), was = m.hidden; m.textContent = t || ""; m.hidden = !t; if (was !== m.hidden) layout(); }
 function priceText(noOff){ var f = ourForm(), id = f && +f.querySelector("[name=id]").value, v = (window.productVariants || []).find(function(x){ return x.id === id; }); if (!v) return ""; v = { price: v.price - (noOff !== true && eligible() ? CFG.second.off * 100 : 0) };
-  if (window.Shopify && Shopify.currency && Shopify.currency.active !== "ILS" && Shopify.formatMoney) return Shopify.formatMoney(v.price); return (v.price / 100).toLocaleString("he-IL", { maximumFractionDigits: 2 }) + " ₪"; }
+  return money(v.price); }
+function money(n){ if (window.Shopify && Shopify.currency && Shopify.currency.active !== "ILS" && Shopify.formatMoney) return Shopify.formatMoney(n); return (n / 100).toLocaleString("he-IL", { maximumFractionDigits: 2 }) + " ₪"; }
 function buyLabel(b){ if (editId) { b.textContent = "שמירת השינויים בעגלה"; return; } var p = priceText(); b.textContent = ""; var a = document.createElement("span"); a.textContent = "הוספה לעגלה"; b.appendChild(a); if (p) { b.appendChild(document.createTextNode(" ")); var d = document.createElement("s"), e = document.createElement("em"); d.textContent = "•"; e.textContent = p; b.appendChild(d); b.appendChild(document.createTextNode(" ")); b.appendChild(e); } }
 function refresh(){ var end = fromEnd && step < 5 && complete(), have = haveN(), n = $("seNext");
   n.textContent = end ? "חזרה לחולצה המוכנה" : step === 4 ? "לראות את החולצה המוכנה" : "הבא: " + (STEPS[step] || ""); n.classList.toggle("wait", lacks(step) > 0);

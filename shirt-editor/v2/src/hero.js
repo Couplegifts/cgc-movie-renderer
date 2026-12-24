@@ -1,0 +1,6 @@
+const {chromium}=require('/home/claude/.npm-global/lib/node_modules/playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.route('**/*',r=>{const u=new URL(r.request().url()).pathname;if(u==='/')return r.fulfill({contentType:'text/html',body:'<style>@font-face{font-family:Hz;src:url(/HR.otf)}@font-face{font-family:Hzo;src:url(/HO.otf)}</style><p style="font-family:Hz">a</p>'});return fs.existsSync('a'+u)?r.fulfill({path:'a'+u}):r.abort()});
+await p.goto('http://l.test/');await p.addScriptTag({content:fs.readFileSync('a/art.js','utf8')});
+const o=await p.evaluate(async()=>{await document.fonts.load('40px Hz');await document.fonts.ready;const ph=[];for(let i=0;i<6;i++){const m=await img('/p'+i+'.jpg');ph.push({src:m,w:m.width,h:m.height,ow:2400,oh:3000,z:1,cx:m.width/2,cy:m.height/2})}
+const base={title:'GIRLFRIEND',name:'NOA & ADAM',date:'2023-02-07',d1:'LOVE YOU',d2:'BABY',count:6},R={};for(const [k,s] of [['full',{...base,photos:ph}],['none',{...base,photos:[]}],['boy',{...base,title:'BOYFRIEND',photos:ph}]]){const c=document.createElement('canvas');await paint(c,s,'/sh_flat.jpg');R[k]=c.toDataURL()}return R});
+for(const k in o)fs.writeFileSync('a/print_'+k+'.png',Buffer.from(o[k].split(',')[1],'base64'));await b.close()})()
