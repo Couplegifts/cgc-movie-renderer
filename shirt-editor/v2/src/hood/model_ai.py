@@ -16,3 +16,13 @@ L=cv2.resize(f.mean(2),(W,H)); u=G(L,7); u=cv2.warpPerspective(u,np.linalg.inv(M
 fine=L-G(L,3); fine=cv2.warpPerspective(fine,np.linalg.inv(M),(1000,1333),borderMode=cv2.BORDER_REPLICATE); S=np.clip(.82+.17*u+fine*.008,0,1); cv2.imwrite('sh_hmodel.jpg',(cv2.resize(S,(750,1000),interpolation=cv2.INTER_AREA)*255).astype(np.uint8),[1,86])
 pr=cv2.imread('../a/print_none.png' if 0 else 'pr.png').astype(np.float32); pr=cv2.resize(pr,(1000,1333))*S[...,None]; wp=cv2.warpPerspective(pr,M,(W,H),flags=cv2.INTER_AREA); v=255-(255-wp)*(255-o.astype(np.float32))/255
 cv2.imwrite('v.jpg',np.hstack([o.astype(np.float32),v]).astype(np.uint8),[1,90])
+# a wider picture (1200x1333): more studio background at the sides, so the whole print fits a phone's picture area
+P=100; rng=np.random.default_rng(2); of=o.astype(np.float32); wide=np.zeros((H,W+2*P,3),np.float32); wide[:,P:P+W]=of
+for side in (0,1):
+    e=of[:,:14] if side==0 else of[:,-14:]; c=e.mean(1,keepdims=True); c=np.dstack([cv2.GaussianBlur(c[...,i],(1,0),0,sigmaY=12) if 0 else cv2.GaussianBlur(np.repeat(c[...,i],3,1),(0,0),10)[:,1:2] for i in range(3)])
+    st=np.repeat(c,P+14,1); sl=(of[:,40:41] if 0 else 0); n=G(rng.standard_normal(st.shape[:2]).astype(np.float32),.8); st=st+(n/n.std()*1.1)[...,None]
+    r=np.linspace(1,0,14)[None,:,None]
+    if side==0: wide[:,:P]=st[:,:P]; wide[:,P:P+14]=st[:,P:]*r+of[:,:14]*(1-r)
+    else: wide[:,P+W:]=st[:,14:]; wide[:,P+W-14:P+W]=st[:,:14]*r[:,::-1]+of[:,-14:]*(1-r[:,::-1])
+cv2.imwrite('cgse-hood-model-3.jpg',np.clip(wide,0,255).astype(np.uint8),[1,88])
+M2=np.array([[1,0,P],[0,1,0],[0,0,1.]])@M; json.dump(M2.tolist(),open('hmodel.json','w'))
