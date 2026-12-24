@@ -46,7 +46,7 @@ form[action*="/cart/add"] .btn-buy{display:none!important}
 .sx-c.now .sx-add{background:var(--ink);border-color:var(--ink);color:#fff}
 .sx-th{width:58px;height:73px;flex:none;border:0;border-radius:9px;overflow:hidden;padding:0;background:#1b1b1a}.sx-th canvas{display:block;width:100%;height:100%}
 .sx-two{display:flex;gap:8px}.sx-two button{flex:1;height:44px;border:1px solid var(--bd);border-radius:22px;background:#fff;color:var(--ink);font-size:15px;font-weight:600;padding:0}
-.sx-tiles.p4{direction:rtl;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:0}.sx-tiles .se-slot canvas{filter:none}
+.sx-tiles.p4{direction:rtl;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:0}.sx-tiles .se-slot canvas,.sx-modal canvas,.se-ghost canvas,.sx-tee canvas,.sx-view canvas{filter:none!important}
 .sx-sug{display:flex;flex-direction:column;gap:8px}.sx-sug button{border:1px solid var(--bd);border-radius:14px;background:#fff;color:var(--ink);padding:11px 14px;font-size:15px;font-weight:400;line-height:1.45;text-align:right}.sx-sug button.on{border-color:var(--gl);background:var(--gf)}
 #cgse #seTitle{text-align:right;direction:rtl}#cgse textarea{text-align:right;direction:rtl}#cgse textarea::placeholder{color:#8d887b;opacity:1}
 #cgse #seChips,#cgse #sxFonts{direction:rtl}.sx-fl{font-size:14px;font-weight:500;color:var(--mu);margin-bottom:-7px}.sx-fonts button{height:52px!important;font-size:22px!important;font-weight:400;border-radius:14px!important;line-height:1!important}
