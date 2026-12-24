@@ -50,6 +50,7 @@ form[action*="/cart/add"] .btn-buy{display:none!important}
 .sx-g4{display:flex;gap:5px;direction:rtl}.sx-g4 i{width:25px;height:30px;border-radius:6px;background:#e9e4d8}
 #cgse .sx-stage{background:#f5efe2}
 .sx-tiles.p4{direction:rtl;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:0}.sx-tiles .se-slot canvas,.sx-modal canvas,.se-ghost canvas,.sx-tee canvas,.sx-view canvas{filter:none!important}
+.sx-tiles.p4 .se-slot.has{cursor:grab;transition:transform .15s}.sx-tiles.p4 .se-slot.over{transform:scale(1.07)}
 .sx-sug{display:flex;align-items:stretch;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:2px 16px;direction:rtl}.sx-sug::-webkit-scrollbar{display:none}.sx-sug button{flex:0 0 240px;scroll-snap-align:start;border:1px solid var(--bd);border-radius:14px;background:#fff;color:var(--ink);padding:10px 13px;font-size:14px;font-weight:400;line-height:1.4;text-align:right;display:flex;align-items:flex-start}.sx-sug button span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.sx-sug button.on{border-color:var(--gl);background:var(--gf)}
 @media(min-width:900px){.sx-sug{margin:0;padding:2px 0 6px;scroll-padding:0;scrollbar-width:thin}.sx-sug::-webkit-scrollbar{display:block;height:6px}.sx-sug::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}}
 #cgse #seTitle{text-align:right;direction:rtl}#cgse textarea{text-align:right;direction:rtl}#cgse textarea::placeholder{color:#8d887b;opacity:1}
@@ -93,7 +94,7 @@ var MAXH = [0, .5, .34, .7];
   $("sxH1").textContent = main ? "תמונה ראשית ✓" : "בוחרים תמונה ראשית"; $("sxT1").textContent = main ? "" : "תמונה אחת של שניכם, הכי טוב לאורך"; $("sxT1").hidden = main;
   $("sxUpT").textContent = "בחירת תמונה מהטלפון"; $("seUp").hidden = main; $("sxMain").hidden = $("sxMainB").hidden = !main;
   $("sxH2").textContent = !main ? "אחר כך 4 תמונות קטנות" : all4 ? "4 תמונות קטנות ✓" : "עכשיו בוחרים 4 תמונות קטנות";
-  $("seSlotMeta").textContent = !main ? "לשורה שלמטה בפוסטר" : all4 ? "לחיצה על תמונה: החלפה, הזזה או שינוי סדר" : m4 ? "נשארו עוד " + (m4 === 3 ? "תמונה אחת" : (4 - m4) + " תמונות") : "לשורה שלמטה. אפשר לסמן את כולן ביחד";
+  $("seSlotMeta").textContent = !main ? "לשורה שלמטה בפוסטר" : all4 ? "גוררים כדי להחליף מקום, לוחצים כדי לשנות" : m4 ? "נשארו עוד " + (m4 === 3 ? "תמונה אחת" : (4 - m4) + " תמונות") : "לשורה שלמטה. אפשר לסמן את כולן ביחד";
   $("sxUpT2").textContent = m4 ? "הוספת עוד " + (m4 === 3 ? "תמונה אחת" : (4 - m4) + " תמונות") : "בחירת 4 תמונות מהטלפון"; $("seUp2").hidden = !main || all4; $("seSlots").hidden = !m4;
   $("sxAct").hidden = pick < 1; if (pick > 0) { $("sxAct").querySelector("[data-a=prev]").disabled = pick === 4; $("sxAct").querySelector("[data-a=next]").disabled = pick === 1; }
 ''')
@@ -118,6 +119,7 @@ $("sxBack").onclick = function(){ setSyn(mine); mine = ""; this.hidden = true; }
     s=r(s,'if (haveN() < st.count) $("seFiles").click(); return; } pick = pick === i ? -1 : i;','gallery(i ? 1 : 0); return; } pick = pick === i ? -1 : i;')
     s=r(s,'$("seUp").onclick = function(){ $("seFiles").click(); };','$("seUp").onclick = function(){ gallery(0); }; $("seUp2").onclick = function(){ gallery(1); }; $("sxMain").onclick = $("sxMv").onclick = function(){ openCrop(0); }; $("sxRp").onclick = function(){ oneT = 0; $("seOne").click(); };')
     s=r(s,'$("sxUpT").textContent = "מעבדים','$(g0 ? "sxUpT2" : "sxUpT").textContent = "מעבדים')
+    s=r(s,'if (D.touch) { clearTimeout(D.tm); D = null; return; }','if (D.touch) { clearTimeout(D.tm); if (Math.abs(e.clientY - D.y) >= Math.abs(e.clientX - D.x)) { D = null; return; } }')
     s=r(s,'if (i < 0 || j < 0 || i === j) return; swap(i, j);','if (i < 0 || j < 0 || i === j) return; swap(i + 1, j + 1);')
     s=r(s,'box.classList.toggle("c2", st.count === 4);','box.className = "sx-tiles p4"; $("sxMain").innerHTML = ""; if (st.photos[0]) $("sxMain").appendChild(thumb(st.photos[0], cs[0]));')
     s=r(s,'  for (var i = 0; i < st.count; i++) (function(i){','  for (var i = 1; i < 5; i++) (function(i){'); s=r(s,'n.textContent = i + 1; b.appendChild(n);','n.textContent = i; if (i) b.appendChild(n); else { var e0 = document.createElement("em"); e0.textContent = "ראשית"; b.appendChild(e0); }')
