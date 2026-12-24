@@ -36,9 +36,8 @@ function cell1(c, p, r, k){ var s = clampP(p, r.w, r.h); c.save(); c.beginPath()
 function plus(c, r, k, sz){ var X = (r.x + r.w / 2) * k, Y = (r.y + r.h / 2) * k, q = sz * k; c.strokeStyle = "#a9a59c"; c.lineWidth = sz / 7 * k; c.beginPath(); c.moveTo(X - q, Y); c.lineTo(X + q, Y); c.moveTo(X, Y - q); c.lineTo(X, Y + q); c.stroke(); }
 function drawDesign(c, k, opt, S){ S = S || st; if (!opt.over) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#000"; c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.restore(); } if (!artReady) return;
   c.imageSmoothingQuality = "high"; var ph = S.photos;
-  if (opt.over) ph = []; else if (ph[0]) cell1(c, ph[0], CELLS[0], k); else { var g = c.createLinearGradient(0, 0, 0, PHOTO_H * k); g.addColorStop(0, "#4a4a48"); g.addColorStop(1, "#1a1a19"); c.fillStyle = g; c.fillRect(0, 0, DW * k, PHOTO_H * k); }
+  if (opt.over) ph = []; else if (ph[0]) cell1(c, ph[0], CELLS[0], k); else sample(c, k);
   c.drawImage(ART.ov, 0, 0, DW * k, DH * k);
-  if (!ph[0] && !opt.over) plus(c, { x: 0, y: 330, w: DW, h: 500 }, k, 60);
   for (var i = 1; i < 5; i++) { var r = CELLS[i]; if (ph[i]) cell1(c, ph[i], r, k); else { c.fillStyle = "#2b2b2a"; c.fillRect(r.x * k, r.y * k, r.w * k, r.h * k); plus(c, r, k, 30); } }
   c.save(); c.font = "400 " + SYN.size * k + "px " + FB; var lines = wrap(c, S.name, SYN.maxW * k).slice(0, SYN.maxLines), blank = !String(S.name || "").trim(), top = SYN.bottom - (blank ? EMPTY : lines.length) * SYN.line; c.restore();
   ["top10", "match"].forEach(function(n){ var a = ART[n], q = SPR[n]; if (a) c.drawImage(a, q[0] * k, (top + q[1]) * k, a.width * k, a.height * k); });
@@ -48,10 +47,16 @@ function drawDesign(c, k, opt, S){ S = S || st; if (!opt.over) { c.save(); c.set
   c.font = "400 " + SYN.size * k + "px " + FB; c.fillStyle = "#fff"; c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 6 * k; lines.forEach(function(l, i){ c.fillText(l, SYN.right * k, (top + SYN.size + i * SYN.line) * k); }); c.restore();
   if (blank) { c.save(); c.fillStyle = "rgba(255,255,255,.3)"; [1150, 1210, 620].forEach(function(w, i){ c.fillRect((SYN.right - w) * k, (top + 12 + i * SYN.line) * k, w * k, 17 * k); }); c.restore(); }
   if (opt.mark) { c.save(); c.translate(DW / 2 * k, DH / 2 * k); c.rotate(-Math.PI / 6); c.font = "700 " + 46 * k + "px " + FB; c.textAlign = "center"; c.fillStyle = "rgba(255,255,255,.22)"; for (var y = -1500; y <= 1500; y += 230) for (var x = -1400; x <= 1400; x += 700) c.fillText("תצוגה מקדימה · Couple Gift Collection", (x + ((y / 230) % 2 ? 350 : 0)) * k, y * k); c.restore(); } }
-/* while choosing photos: a gold outline shows which part of the poster is being filled now */
-function guide(c, k){ if (!artReady) return; var m = !st.photos[0], n = 0; for (var i = 1; i < 5; i++) if (st.photos[i]) n++; if (!m && n === 4) return;
-  c.save(); c.strokeStyle = "#f3cf6f"; c.lineWidth = 11 * k; c.setLineDash([36 * k, 22 * k]);
-  if (m) c.strokeRect(22 * k, 240 * k, (DW - 44) * k, 720 * k); else c.strokeRect(38 * k, 1586 * k, (DW - 76) * k, 392 * k);
-  if (m) { c.setLineDash([]); c.direction = "rtl"; c.textAlign = "center"; c.fillStyle = "#f3cf6f"; c.font = "700 74px " + FB; c.font = "700 " + 74 * k + "px " + FB; c.fillText("כאן התמונה הראשית", DW / 2 * k, 800 * k); } c.restore(); }
+/* the empty main place: a drawn couple at sunset, so it is clear what goes there */
+var P1 = new Path2D("M-62 210C-66 120-58 78-34 62c-14-10-20-26-18-42 3-22 18-34 36-33 20 1 33 16 32 37-1 16-8 28-18 36 12 6 20 16 26 30l4 120z"), P2 = new Path2D("M20 210c-2-70 2-108 24-122-16-8-26-24-26-42 0-24 16-38 34-38 24 0 40 18 38 46 6 22 4 46 14 62-6 4-12 4-18 2 12 22 14 52 12 92z");
+function sample(c, k){ var g = c.createLinearGradient(0, 200 * k, 0, 1300 * k); [[0, "#f6bd84"], [.42, "#e07a62"], [.8, "#6d3557"], [1, "#2a1530"]].forEach(function(s){ g.addColorStop(s[0], s[1]); }); c.save(); c.fillStyle = g; c.fillRect(0, 0, DW * k, PHOTO_H * k); c.fillStyle = "#ffeac2"; c.beginPath(); c.arc(1010 * k, 545 * k, 165 * k, 0, 7); c.fill(); c.translate(640 * k, 395 * k); c.scale(4.1 * k, 4.1 * k); c.fillStyle = "#27142f"; c.fill(P1); c.fill(P2); c.restore(); }
+function rr(c, x, y, w, h, q){ c.beginPath(); c.moveTo(x + q, y); c.arcTo(x + w, y, x + w, y + h, q); c.arcTo(x + w, y + h, x, y + h, q); c.arcTo(x, y + h, x, y, q); c.arcTo(x, y, x + w, y, q); c.closePath(); }
+/* while choosing photos: a real button on the part of the poster that is filled now */
+function guide(c, k){ if (!artReady) return; c.save();
+  if (!st.photos[0]) { var w = 830, h = 190, x = (DW - w) / 2, y = 700; c.shadowColor = "rgba(0,0,0,.35)"; c.shadowBlur = 40 * k; c.shadowOffsetY = 12 * k; c.fillStyle = "#fff"; rr(c, x * k, y * k, w * k, h * k, h / 2 * k); c.fill(); c.shadowColor = "transparent";
+    c.fillStyle = "#141413"; c.beginPath(); c.arc((x + w - 95) * k, (y + 95) * k, 62 * k, 0, 7); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 13 * k; c.lineCap = "round"; [[0, 30], [30, 0]].forEach(function(d){ c.beginPath(); c.moveTo((x + w - 95 - d[0]) * k, (y + 95 - d[1]) * k); c.lineTo((x + w - 95 + d[0]) * k, (y + 95 + d[1]) * k); c.stroke(); });
+    c.direction = "rtl"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#141413"; c.font = "700 " + 92 * k + "px " + FB; c.fillText("תמונה ראשית", (x + (w - 165) / 2) * k, (y + 100) * k); }
+  else for (var i = 1; i < 5; i++) if (!st.photos[i]) { var q = CELLS[i], X = (q.x + q.w / 2) * k, Y = (q.y + q.h / 2) * k; c.fillStyle = "#f1e4bf"; c.fillRect(q.x * k, q.y * k, q.w * k, q.h * k); c.fillStyle = "#141413"; c.beginPath(); c.arc(X, Y, 72 * k, 0, 7); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 14 * k; c.lineCap = "round"; c.beginPath(); c.moveTo(X - 32 * k, Y); c.lineTo(X + 32 * k, Y); c.moveTo(X, Y - 32 * k); c.lineTo(X, Y + 32 * k); c.stroke(); }
+  c.restore(); }
 /* top edge of the title, in poster units: faces should stay above it */
 function titleTop(){ return synTop() + TITLE.dy - 140; }

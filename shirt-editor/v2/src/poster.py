@@ -16,8 +16,8 @@ def html(h):
     add2=add.replace('id="seUp"','id="seUp2"').replace('id="sxUpT"','id="sxUpT2"')
     act=act.replace('התאמה','הזזה')
     mid=f'''<section data-s="1"><input type="file" id="seFiles" accept="image/*" multiple hidden><input type="file" id="seOne" accept="image/*" hidden>
-<div class="sx-c" id="sxC1"><div class="sx-ch"><div><h2 id="sxH1"></h2><p id="sxT1"></p></div><button type="button" class="sx-th" id="sxMain" aria-label="הזזת התמונה הראשית" hidden></button></div>{add}<div class="sx-two" id="sxMainB" hidden><button type="button" id="sxMv">הזזה וזום</button><button type="button" id="sxRp">החלפת תמונה</button></div></div>
-<div class="sx-c" id="sxC2"><div class="sx-ch"><div><h2 id="sxH2"></h2><p id="seSlotMeta" role="status"></p></div></div>{add2}<div class="sx-tiles" id="seSlots"></div>{act}</div>{help_}</section>
+<div class="sx-c" id="sxC1"><div class="sx-ch"><div><h2 id="sxH1"></h2><p id="sxT1"></p></div><button type="button" class="sx-th" id="sxMain" aria-label="הזזת התמונה הראשית" hidden></button></div>{add}<div class="sx-two" id="sxMainB" hidden><button type="button" id="sxMv">הזזה</button><button type="button" id="sxRp">החלפה</button></div></div>
+<div class="sx-c" id="sxC2"><div class="sx-ch"><div><h2 id="sxH2"></h2><p id="seSlotMeta" role="status"></p></div><span class="sx-g4" id="sxG4" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>{add2}<div class="sx-tiles" id="seSlots"></div>{act}</div>{help_}</section>
 <section data-s="2" hidden><label class="sx-f"><span>שם הסרט<em id="seCTitle"></em></span><input type="text" id="seTitle" maxlength="22" autocomplete="off" enterkeyhint="done"></label><div class="sx-chips" id="seChips"></div>
 <div class="sx-fl">פונט לכותרת</div><div class="sx-chips sx-fonts" id="sxFonts" role="group" aria-label="פונט לכותרת"></div>
 <label class="sx-f"><span>תקציר<em id="seCName"></em></span><textarea id="seName" maxlength="380" rows="3" placeholder="כתבו כאן כמה מילים על הסיפור שלכם: איך הכרתם, מה אתם אוהבים לעשות יחד…"></textarea></label><button type="button" class="sx-lnk" id="sxBack" hidden>החזרת הטקסט שכתבתי</button>
@@ -41,11 +41,14 @@ def css(s):
 .sx-shirt{width:122px;aspect-ratio:auto;margin:-24px 4px 0 6px;box-shadow:0 8px 18px -6px rgba(0,0,0,.45)}.sx-shirt canvas{display:block;width:100%;height:auto}
 .sx-card:has(.sx-start:not([hidden])){margin-top:24px}
 form[action*="/cart/add"] .btn-buy{display:none!important}
-.sx-c{border:1.5px solid var(--ln);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;background:#fff}.sx-c.now{border-color:var(--gl);background:#fdf9ee}.sx-c.later{opacity:.55}
-.sx-ch{display:flex;align-items:center;justify-content:space-between;gap:12px}#cgse .sx-c h2{font-size:19px;font-weight:700;line-height:1.25;margin:0}#cgse .sx-c.later h2{font-size:17px}#cgse .sx-c p{font-size:15px;color:var(--mu);margin:3px 0 0}
-.sx-c.now .sx-add{background:var(--ink);border-color:var(--ink);color:#fff}
-.sx-th{width:58px;height:73px;flex:none;border:0;border-radius:9px;overflow:hidden;padding:0;background:#1b1b1a}.sx-th canvas{display:block;width:100%;height:100%}
-.sx-two{display:flex;gap:8px}.sx-two button{flex:1;height:44px;border:1px solid var(--bd);border-radius:22px;background:#fff;color:var(--ink);font-size:15px;font-weight:600;padding:0}
+.sx-c{display:flex;flex-direction:column;gap:14px}.sx-c+.sx-c{border-top:1px solid var(--ln);padding-top:15px}
+.sx-ch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}#cgse .sx-c h2{font-size:18px;font-weight:700;line-height:1.25;margin:0}#cgse .sx-c.now h2{font-size:24px}#cgse .sx-c p{font-size:16px;line-height:1.4;color:#57534b;margin:4px 0 0}
+.sx-c .sx-add{height:58px;border-radius:29px;background:var(--ink);border-color:var(--ink);color:#fff;font-size:18px;font-weight:700}
+.sx-c.done{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}.sx-c.done .sx-ch{flex-direction:row-reverse}
+.sx-th{width:50px;height:63px;flex:none;border:0;border-radius:10px;overflow:hidden;padding:0;background:#1b1b1a}.sx-th canvas{display:block;width:100%;height:100%}
+.sx-two{display:flex;gap:8px;flex:none}.sx-two button{height:44px;border:1px solid var(--bd);border-radius:22px;background:#fff;color:var(--ink);font-size:15px;font-weight:600;padding:0 15px}
+.sx-g4{display:flex;gap:5px;direction:rtl}.sx-g4 i{width:25px;height:30px;border-radius:6px;background:#e9e4d8}
+#cgse .sx-stage{background:#f5efe2}
 .sx-tiles.p4{direction:rtl;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:0}.sx-tiles .se-slot canvas,.sx-modal canvas,.se-ghost canvas,.sx-tee canvas,.sx-view canvas{filter:none!important}
 .sx-sug{display:flex;align-items:stretch;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:2px 16px;direction:rtl}.sx-sug::-webkit-scrollbar{display:none}.sx-sug button{flex:0 0 240px;scroll-snap-align:start;border:1px solid var(--bd);border-radius:14px;background:#fff;color:var(--ink);padding:10px 13px;font-size:14px;font-weight:400;line-height:1.4;text-align:right;display:flex;align-items:flex-start}.sx-sug button span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.sx-sug button.on{border-color:var(--gl);background:var(--gf)}
 @media(min-width:900px){.sx-sug{margin:0;padding:2px 0 6px;scroll-padding:0;scrollbar-width:thin}.sx-sug::-webkit-scrollbar{display:block;height:6px}.sx-sug::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}}
@@ -86,11 +89,11 @@ var MAXH = [0, .5, .34, .7];
     s=r(s,'function haveN(){','/* place 0 is the main photo, places 1 to 4 are the moments; grp = which of them the phone gallery was opened for */\nvar grp = 0;\nfunction gallery(g){ grp = g; $("seFiles").multiple = g === 1; $("seFiles").click(); }\nfunction fourN(){ var n = 0; for (var i = 1; i < 5; i++) if (st.photos[i]) n++; return n; }\nfunction haveN(){')
     s=cutr(s,'function lacks(s){','function msg(','function lacks(s){ return s === 1 ? 5 - haveN() : s === 2 ? (!st.title.trim() ? 1 : !st.name.trim() ? 2 : synLines(st.name) > SYN.maxLines ? 3 : 0) : 0; }\n')
     s=cutr(s,'  $("sxUpT").textContent = have ?','  document.querySelectorAll("#seChips button")','''  var main = !!st.photos[0], m4 = fourN(), all4 = m4 === 4;
-  $("sxC1").className = "sx-c" + (main ? "" : " now"); $("sxC2").className = "sx-c" + (!main ? " later" : all4 ? "" : " now");
-  $("sxH1").textContent = main ? "✓ התמונה הראשית" : "קודם בוחרים תמונה ראשית"; $("sxT1").textContent = main ? "" : "התמונה הגדולה של הפוסטר. הכי טוב תמונה לאורך, עם שניכם"; $("sxT1").hidden = main;
+  $("sxC1").className = "sx-c" + (main ? " done" : " now"); $("sxC2").className = "sx-c" + (!main ? " later" : all4 ? "" : " now"); $("sxG4").style.display = main ? "none" : ""; $("sxZoom").hidden = step === 1 && !main;
+  $("sxH1").textContent = main ? "תמונה ראשית ✓" : "בוחרים תמונה ראשית"; $("sxT1").textContent = main ? "" : "תמונה אחת של שניכם, הכי טוב לאורך"; $("sxT1").hidden = main;
   $("sxUpT").textContent = "בחירת תמונה מהטלפון"; $("seUp").hidden = main; $("sxMain").hidden = $("sxMainB").hidden = !main;
-  $("sxH2").textContent = !main ? "אחר כך 4 תמונות קטנות" : all4 ? "✓ 4 התמונות הקטנות" : "עכשיו בוחרים 4 תמונות קטנות";
-  $("seSlotMeta").textContent = !main ? "לשורה שבתחתית הפוסטר" : all4 ? "לחיצה על תמונה: החלפה, הזזה או שינוי סדר" : m4 ? "נשארו עוד " + (m4 === 3 ? "תמונה אחת" : (4 - m4) + " תמונות") : "לשורה שלמטה. אפשר לסמן את כולן ביחד";
+  $("sxH2").textContent = !main ? "אחר כך 4 תמונות קטנות" : all4 ? "4 תמונות קטנות ✓" : "עכשיו בוחרים 4 תמונות קטנות";
+  $("seSlotMeta").textContent = !main ? "לשורה שלמטה בפוסטר" : all4 ? "לחיצה על תמונה: החלפה, הזזה או שינוי סדר" : m4 ? "נשארו עוד " + (m4 === 3 ? "תמונה אחת" : (4 - m4) + " תמונות") : "לשורה שלמטה. אפשר לסמן את כולן ביחד";
   $("sxUpT2").textContent = m4 ? "הוספת עוד " + (m4 === 3 ? "תמונה אחת" : (4 - m4) + " תמונות") : "בחירת 4 תמונות מהטלפון"; $("seUp2").hidden = !main || all4; $("seSlots").hidden = !m4;
   $("sxAct").hidden = pick < 1; if (pick > 0) { $("sxAct").querySelector("[data-a=prev]").disabled = pick === 4; $("sxAct").querySelector("[data-a=next]").disabled = pick === 1; }
 ''')
