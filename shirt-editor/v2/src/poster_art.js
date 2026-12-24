@@ -1,0 +1,43 @@
+(function(){
+"use strict";
+var CFG = window.CGSE_CFG, WK = "https://cgc-shirts.gifts-for-couple-collection.workers.dev", ABASE = CFG.art || WK + "/p/";
+/* the poster: 1414 x 2000 is the template (A4); the print file itself is made on the server from the saved design */
+var PW = 2480, PH = 3508, DW = 1414, DH = 2000, PHOTO_H = 1775, MAXSRC = 2400, LAYOUTS = { 5: 1 };
+var CELLS = [[0, 0, DW, PHOTO_H], [1050, 1620, 282, 324], [733, 1620, 282, 324], [404, 1620, 282, 324], [73, 1620, 282, 324]].map(function(r){ return { x: r[0], y: r[1], w: r[2], h: r[3] }; });
+var TITLE = { right: 1342, dy: -228, maxW: 760, size: 150, min: 70 }, SYN = { right: 1338, bottom: 1425, line: 40, size: 27, maxW: 880, maxLines: 6 }, SPR = { top10: [830, -200], match: [1020, -88] };
+var FT = "'CGP-Title', 'Heebo', sans-serif", FB = "'Heebo', sans-serif";
+var TITLES = ["הנצח מתחיל איתך", "הסיפור שלנו", "רק את ואני", "לנצח שלך", "אהבה ממבט ראשון"];
+var SYNS = ["הסרט מספר על שני אנשים שנפגשו ברגע אחד קטן, והפכו אותו לסיפור של חיים שלמים. בין צחוקים, טיולים והרגעים הקטנים של היום־יום, הם מגלים שהדבר הכי יפה שקרה להם – זה אחד את השנייה.",
+  "הם הכירו במקרה, ומאז כל יום הוא פרק חדש בסדרה הכי אהובה שלהם. מסע של צחוק, הרפתקאות ואהבה – עם הרבה פרקים שעוד לא נכתבו.",
+  "סיפור אהבה מרגש על שניים שבחרו זה בזו שוב ושוב. בין רגעים גדולים לקטנים, הם מוכיחים שהאהבה האמיתית היא זו שגדלה עם הזמן."];
+var st = { title: TITLES[0], name: SYNS[0], count: 5, photos: [] }, KEY = "cgse-poster-v1";
+try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv) ["title", "name"].forEach(function(k){ if (sv[k]) st[k] = sv[k]; }); } catch (e) {}
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify({ title: st.title, name: st.name })); } catch (e) {} }
+var $ = function(id){ return document.getElementById(id); };
+var cv = $("seCv"), ed = $("cgse"), ctx = document.createElement("canvas").getContext("2d");
+function cells(){ return CELLS; }
+function clampP(p, cw, ch){ var s = Math.max(cw / p.w, ch / p.h) * p.z, hw = cw / 2 / s, hh = ch / 2 / s;
+  p.cx = hw * 2 > p.w ? p.w / 2 : Math.min(Math.max(p.cx, hw), p.w - hw); p.cy = hh * 2 > p.h ? p.h / 2 : Math.min(Math.max(p.cy, hh), p.h - hh); return s; }
+function upscale(p, cell){ var k = PW / DW; return Math.max(cell.w * k / p.w, cell.h * k / p.h) * p.z * (p.w / p.ow); }
+/* the fixed layer, the badge line and the match line are the ones the server prints with */
+var ART = {}, artReady = false;
+function loadArt(){ if (ART.on) return; ART.on = true; Promise.all([["ov", "overlay"], ["top10", "top10"], ["match", "match"]].map(function(a){ return new Promise(function(res){ var i = new Image(); i.crossOrigin = "anonymous"; i.onload = function(){ ART[a[0]] = i; res(); }; i.onerror = res; i.src = ABASE + a[1] + ".png"; }); }))
+  .then(function(){ artReady = !!ART.ov; render(); drawMini(); demo(); }); }
+function wrap(c, text, maxW){ var out = []; String(text || "").split("\n").forEach(function(para){ var line = ""; para.split(/\s+/).filter(Boolean).forEach(function(w){ var t = line ? line + " " + w : w; if (c.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }); out.push(line); }); return out.filter(function(l, i, a){ return l || i < a.length - 1; }); }
+function synLines(text){ ctx.font = "400 " + SYN.size + "px " + FB; return wrap(ctx, text, SYN.maxW).length; }
+function synTop(){ return SYN.bottom - Math.min(SYN.maxLines, synLines(st.name)) * SYN.line; }
+function cell1(c, p, r, k){ var s = clampP(p, r.w, r.h); c.save(); c.beginPath(); c.rect(r.x * k, r.y * k, r.w * k, r.h * k); c.clip(); c.drawImage(p.src, (r.x + r.w / 2 - p.cx * s) * k, (r.y + r.h / 2 - p.cy * s) * k, p.w * s * k, p.h * s * k); c.restore(); }
+function plus(c, r, k, sz){ var X = (r.x + r.w / 2) * k, Y = (r.y + r.h / 2) * k, q = sz * k; c.strokeStyle = "#a9a59c"; c.lineWidth = sz / 7 * k; c.beginPath(); c.moveTo(X - q, Y); c.lineTo(X + q, Y); c.moveTo(X, Y - q); c.lineTo(X, Y + q); c.stroke(); }
+function drawDesign(c, k, opt, S){ S = S || st; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#000"; c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.restore(); if (!artReady) return;
+  c.imageSmoothingQuality = "high"; var ph = S.photos;
+  if (ph[0]) cell1(c, ph[0], CELLS[0], k); else { var g = c.createLinearGradient(0, 0, 0, PHOTO_H * k); g.addColorStop(0, "#4a4a48"); g.addColorStop(1, "#1a1a19"); c.fillStyle = g; c.fillRect(0, 0, DW * k, PHOTO_H * k); }
+  c.drawImage(ART.ov, 0, 0, DW * k, DH * k);
+  if (!ph[0]) plus(c, { x: 0, y: 330, w: DW, h: 500 }, k, 60);
+  for (var i = 1; i < 5; i++) { var r = CELLS[i]; if (ph[i]) cell1(c, ph[i], r, k); else { c.fillStyle = "#2b2b2a"; c.fillRect(r.x * k, r.y * k, r.w * k, r.h * k); plus(c, r, k, 30); } }
+  c.save(); c.font = "400 " + SYN.size * k + "px " + FB; var lines = wrap(c, S.name, SYN.maxW * k).slice(0, SYN.maxLines), top = SYN.bottom - lines.length * SYN.line; c.restore();
+  ["top10", "match"].forEach(function(n){ var a = ART[n], q = SPR[n]; if (a) c.drawImage(a, q[0] * k, (top + q[1]) * k, a.width * k, a.height * k); });
+  c.save(); c.direction = "rtl"; c.textAlign = "right"; c.textBaseline = "alphabetic"; var t = (S.title || "").trim();
+  if (t) { var z = TITLE.size; c.font = "700 " + z * k + "px " + FT; while (c.measureText(t).width > TITLE.maxW * k && z > TITLE.min) { z -= 2; c.font = "700 " + z * k + "px " + FT; }
+    c.save(); c.translate(TITLE.right * k, (top + TITLE.dy) * k); c.transform(1, 0, -.18, 1, 0, 0); c.shadowColor = "rgba(0,0,0,.55)"; c.shadowBlur = 16 * k; c.shadowOffsetY = 4 * k; c.fillStyle = "#fff"; c.fillText(t, 0, 0); c.restore(); }
+  c.font = "400 " + SYN.size * k + "px " + FB; c.fillStyle = "#fff"; c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 6 * k; lines.forEach(function(l, i){ c.fillText(l, SYN.right * k, (top + SYN.size + i * SYN.line) * k); }); c.restore();
+  if (opt.mark) { c.save(); c.translate(DW / 2 * k, DH / 2 * k); c.rotate(-Math.PI / 6); c.font = "700 " + 46 * k + "px " + FB; c.textAlign = "center"; c.fillStyle = "rgba(255,255,255,.22)"; for (var y = -1500; y <= 1500; y += 230) for (var x = -1400; x <= 1400; x += 700) c.fillText("תצוגה מקדימה · Couple Gift Collection", (x + ((y / 230) % 2 ? 350 : 0)) * k, y * k); c.restore(); } }
