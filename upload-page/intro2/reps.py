@@ -1,0 +1,18 @@
+import json,base64
+b=lambda f:base64.b64encode(open(f,'rb').read()).decode()
+eng=open('eng.js').read().replace('{LOGO}','data:image/png;base64,'+b('logo2.png')).replace('{SND}','data:audio/mpeg;base64,'+b('snd.mp3')); ui=open('ui.js').read()
+R=[]; add=lambda a,c:R.append([a,c])
+add("function plan() {\n  const CLICK = INTRO + READ, PLAYER = CLICK + 0.45;", eng+"function plan() {\n  const PAGE0 = INTRO + in2Len(), CLICK = PAGE0 + READ, PLAYER = CLICK + 0.45;")
+add("return { CLICK, PLAYER, cuts, CREDITS, END, songStart, slot };","return { PAGE0, CLICK, PLAYER, cuts, CREDITS, END, songStart, slot };")
+add("const TC = P.CLICK - INTRO; let introSrc = null;","const TC = P.CLICK - P.PAGE0; let introSrc = null; const PICS2 = S.intro2 ? await in2Prep() : [];")
+add("cb.connect(master); cb.start(Math.max(0, P.CLICK - 0.06));","cb.connect(master); cb.start(Math.max(0, P.CLICK - 0.06)); if (S.intro2) (await in2Sound(oc, master, () => INTRO))();")
+add("  c.fillStyle = '#000'; c.fillRect(0, 0, W, H);\n  rec.start(1000);\n  const t0 = ac.currentTime + 0.25;","  c.fillStyle = '#000'; c.fillRect(0, 0, W, H); let t0 = 0; const snd2 = S.intro2 ? await in2Sound(ac, master, () => t0 + INTRO) : null;\n  rec.start(1000);\n  t0 = ac.currentTime + 0.25; if (snd2) snd2();")
+add("    if (t < P.PLAYER) {\n      const tt = t - INTRO;","    if (t < P.PAGE0) { in2Draw(c, t - INTRO, PICS2); return; }\n    if (t < P.PLAYER) {\n      const tt = t - P.PAGE0;")
+add("S.trans = m.trans || 'mix';","S.trans = m.trans || 'mix'; S.intro2 = m.intro2 && m.intro2.on ? m.intro2 : null;")
+add("S.media[idx] = { id: idx, file: f,","S.media[idx] = { id: idx, key: x.key, file: f,")
+add("$('#eTrans').onchange = () => patchMovie({ trans: $('#eTrans').value }, 'המעברים עודכנו');\n","$('#eTrans').onchange = () => patchMovie({ trans: $('#eTrans').value }, 'המעברים עודכנו');\n"+ui)
+add("  drawTiles(); songPanel(m);\n}","  drawTiles(); songPanel(m); in2Sync();\n}")
+s=open('/home/claude/st/s3.html').read()
+for a,c in R:
+    assert s.count(a)==1,(s.count(a),a[:80]); s=s.replace(a,c)
+open('studio.html','w').write(s); json.dump(R,open('studio_intro2.json','w'),ensure_ascii=False); print(len(json.dumps(R)))
