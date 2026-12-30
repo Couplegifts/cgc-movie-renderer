@@ -12,6 +12,7 @@ const PASS = process.env.STUDIO_PASS || '';
 const ONLY = (process.env.ORDER || '').trim().replace(/^#/, '');
 const MODE = (process.env.MODE || 'test').trim() === 'test' ? 'test' : 'real';
 const CHECK_ONLY = process.env.CHECK_ONLY === '1';                 // just say whether there is anything to make
+const NO_TOP_NAME = ['6533'];                                     // orders whose customer asked for the movie name not to stay at the top all along
 const MAX_MINUTES = 150, START = Date.now();
 if (!BASE || !PASS) { console.log('Missing STUDIO_URL or the STUDIO_PASS secret.'); process.exit(1); }
 const AUTH = 'Basic ' + Buffer.from('cgc:' + PASS, 'utf8').toString('base64');
@@ -75,7 +76,8 @@ async function renderOne(page, orderId, state) {
   const t0 = Date.now();
   log(`${label}: starting (${(m.media || []).length} photos/videos, ${(m.media || []).filter(x => x.kind === 'video').length} videos)`);
 
-  const res = await page.evaluate(async ({ id, af }) => {
+  const res = await page.evaluate(async ({ id, af, noTop }) => {
+    window.__overlay = window.__overlay || buildOverlay; buildOverlay = noTop ? () => window.__overlay('') : window.__overlay;
     window.__err = null; window.__out = null;
     let done; const finished = new Promise(r => { done = r; });
     window.onJobDone = (ok, info) => { if (!ok) { window.__err = (info && info.error) || 'failed'; done(); } };
@@ -100,7 +102,7 @@ async function renderOne(page, orderId, state) {
     }
     let diag = {}; try { diag = { end: +(window.RENDER_EXPECT || 0).toFixed(2), period: S.beats ? +S.beats.period.toFixed(4) : null, sr: S.song && S.song.sampleRate, start: document.getElementById('songStart').value, shots: (S.media || []).length, cuts: (() => { const P = plan(); return P.cuts.map((c, i) => i ? +(c - P.cuts[i - 1]).toFixed(2) : +c.toFixed(2)).join(' '); })(), vids: (S.media || []).map(x => x.kind === 'video' ? (x.len || '') + '/' + (x.from == null ? '' : x.from) : 'i').join(',') }; } catch (e) {}
     return { size: b.size, ext: window.__out.ext, version: mv.version || 0, diag, framed: window.__framed || 0 };
-  }, { id: orderId, af: MODE === 'real' && !m.video });
+  }, { id: orderId, af: MODE === 'real' && !m.video, noTop: NO_TOP_NAME.includes(String(m.orderName || '').replace(/^#/, '')) });
   if (res.error) throw new Error('render failed: ' + String(res.error).slice(0, 160));
   const made = Date.now();
   log(`${label}: plan ${JSON.stringify(res.diag)}, photos framed automatically: ${res.framed}`);
